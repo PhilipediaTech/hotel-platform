@@ -11446,10 +11446,50 @@
         "properties": {
           "inspectionRequired": {
             "type": "boolean"
+          },
+          "workload": {
+            "$ref": "#/components/schemas/HkWorkload"
           }
         },
         "required": [
           "inspectionRequired"
+        ]
+      },
+      "HkWorkload": {
+        "type": "object",
+        "properties": {
+          "departureMinutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 240
+          },
+          "stayoverMinutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 240
+          },
+          "arrivalMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 240
+          },
+          "deepCleanMinutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 480
+          },
+          "shiftMinutes": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 720
+          }
+        },
+        "required": [
+          "departureMinutes",
+          "stayoverMinutes",
+          "arrivalMinutes",
+          "deepCleanMinutes",
+          "shiftMinutes"
         ]
       },
       "ReportedRoom": {
@@ -68244,6 +68284,216 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Rota"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request: `VALIDATION_ERROR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in: `UNAUTHENTICATED`, `SESSION_EXPIRED`, `MFA_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: `FORBIDDEN`, `MODULE_DISABLED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: `RATE_LIMITED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error: `INTERNAL`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rotas/staffing": {
+      "get": {
+        "operationId": "getStaffingSuggestions",
+        "summary": "Housekeeping cover needed for the coming days, against the rota (T-181)",
+        "tags": [
+          "Staff"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "description": "From today by default, 14 days (at most 28). Worked out by rules from the bookings, the occupancy forecast and the hotel's minutes per job; NO_ROTA when housekeeping has no rota yet.",
+        "x-permission": "rota.manage",
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/IsoDate"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 28,
+              "default": 14
+            },
+            "required": false,
+            "name": "days",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Property the call acts on."
+            },
+            "required": true,
+            "description": "Property the call acts on.",
+            "name": "X-Property-Id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "department": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "id": {
+                          "$ref": "#/components/schemas/Uuid"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    },
+                    "workload": {
+                      "$ref": "#/components/schemas/HkWorkload"
+                    },
+                    "days": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "$ref": "#/components/schemas/IsoDate"
+                          },
+                          "departures": {
+                            "type": "integer"
+                          },
+                          "stayovers": {
+                            "type": "integer"
+                          },
+                          "arrivals": {
+                            "type": "integer"
+                          },
+                          "deepCleans": {
+                            "type": "integer"
+                          },
+                          "expectedExtra": {
+                            "type": "integer"
+                          },
+                          "minutes": {
+                            "type": "integer"
+                          },
+                          "needed": {
+                            "type": "integer"
+                          },
+                          "onRota": {
+                            "type": "integer"
+                          },
+                          "verdict": {
+                            "type": "string",
+                            "enum": [
+                              "SHORT",
+                              "RIGHT",
+                              "HEAVY",
+                              "NO_ROTA"
+                            ]
+                          },
+                          "frontDesk": {
+                            "type": "object",
+                            "properties": {
+                              "arrivals": {
+                                "type": "integer"
+                              },
+                              "departures": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "arrivals",
+                              "departures"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "departures",
+                          "stayovers",
+                          "arrivals",
+                          "deepCleans",
+                          "expectedExtra",
+                          "minutes",
+                          "needed",
+                          "onRota",
+                          "verdict",
+                          "frontDesk"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "department",
+                    "workload",
+                    "days"
+                  ]
                 }
               }
             }

@@ -25,6 +25,7 @@ import { errorMessage } from '../lib/form.ts';
 import workforceStrings from '../i18n/en/workforce.json';
 import { registerStrings } from '../i18n/index.ts';
 import { useFormats } from './reservations.tsx';
+import { StaffingPanel } from './staffing.tsx';
 
 registerStrings(workforceStrings);
 
@@ -378,6 +379,7 @@ export function RotaPage() {
           <Shifts data={data} />
         </>
       )}
+      <StaffingPanel />
     </section>
   );
 }

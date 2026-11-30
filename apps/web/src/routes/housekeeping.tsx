@@ -1,5 +1,7 @@
 import {
+  DEFAULT_HK_WORKLOAD,
   OBSERVED_STATUSES,
+  type HkWorkload,
   type BoardRoom,
   type HkAssignmentItem,
   type ObservedStatus,
@@ -179,7 +181,14 @@ export function HousekeepingPage() {
             )}
           </div>
           {canSetUp ? (
-            <InspectionSetting required={data.settings.inspectionRequired} onSaved={refresh} />
+            <>
+              <InspectionSetting required={data.settings.inspectionRequired} onSaved={refresh} />
+              <WorkloadSetting
+                inspectionRequired={data.settings.inspectionRequired}
+                workload={data.settings.workload ?? DEFAULT_HK_WORKLOAD}
+                onSaved={refresh}
+              />
+            </>
           ) : (
             data.settings.inspectionRequired && (
               <p className="mt-3 text-sm text-text-muted">{t('hk.inspect.requiredNote')}</p>
@@ -425,6 +434,76 @@ function InspectionSetting(props: { required: boolean; onSaved: () => void }) {
         </Alert>
       )}
     </div>
+  );
+}
+
+const WORKLOAD_FIELDS = [
+  'departureMinutes',
+  'stayoverMinutes',
+  'arrivalMinutes',
+  'deepCleanMinutes',
+  'shiftMinutes',
+] as const;
+
+/** Minutes per job, for the staffing suggestions on the Rota screen (T-181; property.setup). */
+function WorkloadSetting(props: {
+  inspectionRequired: boolean;
+  workload: HkWorkload;
+  onSaved: () => void;
+}) {
+  const { t } = useTranslation();
+  const [values, setValues] = useState(() =>
+    Object.fromEntries(WORKLOAD_FIELDS.map((k) => [k, String(props.workload[k])])),
+  );
+  const save = useMutation({
+    mutationFn: () =>
+      api.call('updateHousekeepingSettings', {
+        body: {
+          inspectionRequired: props.inspectionRequired,
+          workload: Object.fromEntries(
+            WORKLOAD_FIELDS.map((k) => [k, Number(values[k])]),
+          ) as HkWorkload,
+        },
+      }),
+    onSuccess: props.onSaved,
+  });
+  return (
+    <form
+      className="mt-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate();
+      }}
+    >
+      <h3 className="text-sm font-semibold">{t('hk.workload.title')}</h3>
+      <p className="text-xs text-text-muted">{t('hk.workload.hint')}</p>
+      <div className="mt-2 flex flex-wrap gap-3">
+        {WORKLOAD_FIELDS.map((k) => (
+          <div key={k}>
+            <Label htmlFor={`hk-workload-${k}`}>{t(`hk.workload.${k}`)}</Label>
+            <Input
+              id={`hk-workload-${k}`}
+              type="number"
+              inputMode="numeric"
+              className="w-28"
+              value={values[k]}
+              onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex items-center gap-2">
+        <Button type="submit" size="sm" disabled={save.isPending}>
+          {t('hk.workload.save')}
+        </Button>
+        {save.isSuccess && <span className="text-sm text-success">{t('hk.workload.saved')}</span>}
+      </div>
+      {save.error && (
+        <Alert tone="critical" className="mt-2">
+          {errorMessage(save.error)}
+        </Alert>
+      )}
+    </form>
   );
 }
 

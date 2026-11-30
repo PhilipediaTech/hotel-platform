@@ -3,6 +3,7 @@ import express, { type Router } from 'express';
 import { mountRoute } from '../../core/route.ts';
 import type { TenantContext } from '../../core/tenancy.ts';
 import * as work from './service.ts';
+import { staffingSuggestions, type StaffingDeps } from './staffing.ts';
 
 /** Property-scoped routes always have a tenant (mountRoute answers 404 otherwise). */
 function tenantFrom(tenant: TenantContext | null): TenantContext {
@@ -11,7 +12,7 @@ function tenantFrom(tenant: TenantContext | null): TenantContext {
 }
 
 /** Duties, rotas and leave (M7-02, M7-03, M7-05; T-137). */
-export function workforceRoutes(deps: work.WorkforceDeps): Router {
+export function workforceRoutes(deps: StaffingDeps): Router {
   const router = express.Router();
   const r = WORKFORCE_ROUTES;
   mountRoute(router, r.listDuties, () => work.listDuties(deps));
@@ -20,6 +21,10 @@ export function workforceRoutes(deps: work.WorkforceDeps): Router {
     work.updateDuty(deps, params.dutyId, body),
   );
   mountRoute(router, r.getRota, ({ query }) => work.getRota(deps, query));
+  // Staffing suggestions (T-181).
+  mountRoute(router, r.getStaffingSuggestions, ({ query }, { tenant }) =>
+    staffingSuggestions(deps, tenantFrom(tenant), query),
+  );
   mountRoute(router, r.addRotaShift, ({ params, body }) =>
     work.addRotaShift(deps, params.departmentId, body),
   );

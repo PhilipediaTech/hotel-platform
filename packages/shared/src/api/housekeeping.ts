@@ -54,6 +54,29 @@ const Person = z.object({ id: Uuid, name: z.string() });
 // it back to dirty", hk.inspect; M5 rule 1 "DIRTY → CLEANING → CLEAN → INSPECTED (if inspection
 // on)"; tab 3 inspections; tab 4 POST /inspections; T-129).
 
+/**
+ * How long each cleaning job takes and how many cleaning minutes one attendant shift holds
+ * (T-181; Philip chose minutes per job, 2026-11-30). Used for staffing suggestions.
+ */
+export const HkWorkload = z
+  .object({
+    departureMinutes: z.number().int().min(5).max(240),
+    stayoverMinutes: z.number().int().min(5).max(240),
+    arrivalMinutes: z.number().int().min(0).max(240),
+    deepCleanMinutes: z.number().int().min(5).max(480),
+    shiftMinutes: z.number().int().min(60).max(720),
+  })
+  .meta({ id: 'HkWorkload' });
+export type HkWorkload = z.output<typeof HkWorkload>;
+
+export const DEFAULT_HK_WORKLOAD: HkWorkload = {
+  departureMinutes: 40,
+  stayoverMinutes: 20,
+  arrivalMinutes: 10,
+  deepCleanMinutes: 90,
+  shiftMinutes: 360,
+};
+
 /** The hotel's housekeeping choices, kept in the property settings. */
 export const HousekeepingSettings = z
   .object({
@@ -62,6 +85,8 @@ export const HousekeepingSettings = z
      * ready. Off, a cleaned (CLEAN) room is ready at once (M5 AC).
      */
     inspectionRequired: z.boolean(),
+    /** Minutes per job (T-181); the defaults until the hotel sets them. Left out: unchanged. */
+    workload: HkWorkload.optional(),
   })
   .meta({ id: 'HousekeepingSettings' });
 export type HousekeepingSettings = z.output<typeof HousekeepingSettings>;

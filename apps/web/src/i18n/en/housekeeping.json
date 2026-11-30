@@ -66,6 +66,17 @@
     "reportSentNone": "Report sent. No discrepancies.",
     "reportSent_one": "Report sent. {{count}} discrepancy raised for the front desk.",
     "reportSent_other": "Report sent. {{count}} discrepancies raised for the front desk.",
+    "workload": {
+      "title": "Minutes per job",
+      "hint": "Used for the housekeeping cover on the Rota screen.",
+      "departureMinutes": "Departure clean",
+      "stayoverMinutes": "Stayover",
+      "arrivalMinutes": "Arrival check",
+      "deepCleanMinutes": "Deep clean",
+      "shiftMinutes": "Cleaning minutes per shift",
+      "save": "Save minutes",
+      "saved": "Saved."
+    },
     "inspect": {
       "open": "Inspect",
       "openNamed": "Inspect room {{room}}",

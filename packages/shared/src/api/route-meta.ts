@@ -317,6 +317,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   createDuty: {"operationId":"createDuty","method":"post","path":"/duties","body":true,"propertyScoped":true,"idempotent":true},
   updateDuty: {"operationId":"updateDuty","method":"patch","path":"/duties/{dutyId}","body":true,"propertyScoped":true},
   getRota: {"operationId":"getRota","method":"get","path":"/rotas","propertyScoped":true},
+  getStaffingSuggestions: {"operationId":"getStaffingSuggestions","method":"get","path":"/rotas/staffing","propertyScoped":true},
   addRotaShift: {"operationId":"addRotaShift","method":"post","path":"/rotas/{departmentId}/shifts","body":true,"propertyScoped":true,"idempotent":true},
   updateRotaShift: {"operationId":"updateRotaShift","method":"patch","path":"/rotas/shifts/{shiftId}","body":true,"propertyScoped":true},
   assignShift: {"operationId":"assignShift","method":"post","path":"/rotas/assignments","body":true,"propertyScoped":true,"idempotent":true},

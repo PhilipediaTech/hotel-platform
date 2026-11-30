@@ -29,9 +29,13 @@ const suggestion = {
   capacity: 20,
   daysOut: 10,
   lastYear: { date: '2025-11-21', soldThen: 9, soldFinal: 16, capacity: 20 },
+  forecast: { occupancyBps: 9500, method: 'LAST_YEAR' },
+  pickup: { d7: 4, lastYearD7: 1 },
   reasons: [
     'Nearly full: 90% sold (18 of 20) 10 days out',
     'last year: 45% at this point, 80% in the end',
+    'forecast 95% for the hotel that night (from last year)',
+    '+4 booked in the last 7 days, last year +1',
   ],
 };
 
@@ -85,6 +89,13 @@ describe('Price suggestions (M14-13)', () => {
     ).toBeInTheDocument();
     expect(
       within(list).getByText('last year: 45% at this point, 80% in the end'),
+    ).toBeInTheDocument();
+    // T-182: the forecast and this week's pickup show among the reasons.
+    expect(
+      within(list).getByText('forecast 95% for the hotel that night (from last year)'),
+    ).toBeInTheDocument();
+    expect(
+      within(list).getByText('+4 booked in the last 7 days, last year +1'),
     ).toBeInTheDocument();
     expect(within(list).getByText('+15%')).toBeInTheDocument();
     const accept = screen.getByRole('button', { name: 'Accept selected (0)' });

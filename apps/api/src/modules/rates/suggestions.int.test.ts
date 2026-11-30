@@ -59,8 +59,17 @@ describe('price suggestions (M14-13)', () => {
       daysOut: 0,
       // The hotel has no stock records a year back, so no comparison is shown.
       lastYear: null,
-      reasons: ['Nearly full: 100% sold (1 of 1) 0 days out'],
+      // T-182: Ada's booking was made today, so it counts as this week's pickup; a new hotel
+      // has no forecast beyond what is on the books, so none is quoted.
+      forecast: { method: 'ON_THE_BOOKS' },
+      pickup: { d7: 1, lastYearD7: null },
+      reasons: ['Nearly full: 100% sold (1 of 1) 0 days out', '+1 booked in the last 7 days'],
     });
+    // Each list shown is logged (spec "log recommendations").
+    const shown = await db.auditEvent.findFirstOrThrow({
+      where: { action: 'rates.suggestions_shown' },
+    });
+    expect((shown.after as { items: unknown[] }).items).toHaveLength(data.length);
     // Nothing changed: suggestions are only worked out.
     const day = await db.rateDay.findFirstOrThrow({
       where: { ratePlanId: h.plan.id, roomTypeId: h.std.id, date: new Date(`${TODAY}T00:00:00Z`) },

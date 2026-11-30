@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { recordAudit } from '../../core/audit.ts';
 import { localDate } from '@hotel/shared';
 import { AppError } from '../../core/errors.ts';
+import { paceReport } from '../reports/pace.ts';
 import type { TenantContext } from '../../core/tenancy.ts';
 import { planRoomTypes, writeRateDays, type RateDeps } from './service.ts';
 
@@ -15,6 +16,14 @@ import { planRoomTypes, writeRateDays, type RateDeps } from './service.ts';
 // Only BAR plans with a price on the date are suggested on (derived plans follow BAR). A
 // suggestion never goes below the plan's floor and is rounded like the plan's prices.
 // Nothing is stored: accepting writes the price into the rate calendar (audited).
+//
+// T-182 (Versions V3 "rate recommendations"; Philip approved the story, rules only,
+// 2026-11-27) adds two signals: the hotel's occupancy forecast for the night (T-179) and how
+// fast the room type is picking up (booked in the last 7 days, against last year's same 7
+// days at the same point). A night forecast to be nearly full goes up; one picking up faster
+// than last year goes up a little; a weak night the forecast still expects to fill holds its
+// price instead of dropping. Every list shown is logged in the audit (spec "log
+// recommendations"), as accepting already was.
 
 type Suggestion = z.input<typeof PriceSuggestionItem>;
 
@@ -34,7 +43,14 @@ interface Facts {
   capacity: number;
   daysOut: number;
   lastYear: { soldThen: number; soldFinal: number; capacity: number } | null;
+  /** The hotel's forecast for the night (T-179); left out where there is nothing to go on. */
+  forecast?: { occupancyBps: number; method: string } | null;
+  /** Rooms of this type booked in the last 7 days, and last year's same 7 days (T-182). */
+  pickup?: { d7: number; lastYearD7: number | null } | null;
 }
+
+const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
+const BASIS = { LAST_YEAR: 'last year', RECENT_WEEKS: 'recent weeks' } as Record<string, string>;
 
 /**
  * The rule table. Up when demand is strong now or running ahead of last year; down only close
@@ -50,15 +66,40 @@ export function suggestChange(f: Facts): { bps: number; reasons: string[] } {
     ly && lyThen !== null && lyFinal !== null
       ? `last year: ${pct(ly.soldThen, ly.capacity)}% at this point, ${pct(ly.soldFinal, ly.capacity)}% in the end`
       : null;
-  const why = (lead: string) => [lead, ...(history ? [history] : [])];
+  // Only a forecast with past nights behind it says more than what is on the books.
+  const fc = f.forecast && BASIS[f.forecast.method] ? f.forecast : null;
+  const forecastLine = fc
+    ? `forecast ${Math.round(fc.occupancyBps / 100)}% for the hotel that night (from ${BASIS[fc.method] ?? ''})`
+    : null;
+  const pu = f.pickup;
+  const pickupLine =
+    pu && (pu.d7 !== 0 || pu.lastYearD7)
+      ? `${signed(pu.d7)} booked in the last 7 days${pu.lastYearD7 !== null ? `, last year ${signed(pu.lastYearD7)}` : ''}`
+      : null;
+  const why = (lead: string) => [
+    lead,
+    ...(history ? [history] : []),
+    ...(forecastLine ? [forecastLine] : []),
+    ...(pickupLine ? [pickupLine] : []),
+  ];
   if (occ >= 0.85) return { bps: 1500, reasons: why(`Nearly full: ${sold}`) };
   if (occ >= 0.7) return { bps: 1000, reasons: why(`Strong demand: ${sold}`) };
+  if (fc && fc.occupancyBps >= 9000 && f.daysOut <= 30) {
+    return { bps: 1000, reasons: why(`Forecast to be nearly full: ${sold}`) };
+  }
   if (lyThen !== null && occ - lyThen >= 0.15 && f.sold >= 2) {
     return { bps: 500, reasons: why(`Booking faster than last year: ${sold}`) };
+  }
+  if (pu && pu.lastYearD7 !== null && pu.d7 >= 2 && pu.d7 - pu.lastYearD7 >= 2) {
+    return { bps: 500, reasons: why(`Picking up faster than last year: ${sold}`) };
   }
   if (f.daysOut <= 14 && occ <= 0.3 && (lyThen === null || occ <= lyThen - 0.1)) {
     if (lyFinal !== null && lyFinal >= 0.6) {
       // Last year this date filled late: hold the price, it may still come.
+      return { bps: 0, reasons: [] };
+    }
+    if (fc && fc.occupancyBps >= 6000) {
+      // The forecast still expects the night to fill: hold.
       return { bps: 0, reasons: [] };
     }
     return { bps: -1000, reasons: why(`Slow close in: ${sold}`) };
@@ -96,6 +137,29 @@ export async function listPriceSuggestions(
     orderBy: { code: 'asc' },
   });
   if (plans.length === 0) return { data: [], currency: property.baseCurrency };
+  const now = deps.clock();
+  const weekAgo = new Date(now.getTime() - 7 * DAY);
+  const [pace, recent] = await Promise.all([
+    paceReport(deps, tenant, { from: today, days: query.days }),
+    // This year's bookings made in the last 7 days, still on the books, for the coming dates.
+    db.stay.findMany({
+      where: {
+        status: { in: [...STAYED] },
+        isDayUse: false,
+        arrival: { lte: asDate(last) },
+        departure: { gt: asDate(today) },
+        reservation: { createdAt: { gt: weekAgo } },
+      },
+      select: {
+        roomTypeId: true,
+        nights: {
+          where: { date: { gte: asDate(today), lte: asDate(last) } },
+          select: { date: true },
+        },
+      },
+    }),
+  ]);
+  const forecastOn = new Map(pace.nights.map((n) => [n.date, n.forecast]));
   const [roomTypes, days, inventory, lyInventory, lyNights] = await Promise.all([
     db.roomType.findMany({ select: { id: true, code: true, name: true } }),
     db.rateDay.findMany({
@@ -128,6 +192,13 @@ export async function listPriceSuggestions(
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   const inv = new Map(inventory.map((i) => [`${i.roomTypeId}|${iso(i.date)}`, i]));
   const lyInv = new Map(lyInventory.map((i) => [`${i.roomTypeId}|${iso(i.date)}`, i]));
+  const pickedUp = new Map<string, number>();
+  for (const st of recent) {
+    for (const n of st.nights) {
+      const k = `${st.roomTypeId}|${iso(n.date)}`;
+      pickedUp.set(k, (pickedUp.get(k) ?? 0) + 1);
+    }
+  }
   // Last year's nights per room type and date, each with when it was booked.
   const lyBooked = new Map<string, Date[]>();
   for (const s of lyNights) {
@@ -144,9 +215,9 @@ export async function listPriceSuggestions(
       const date = iso(day.date);
       const current = day.amountMinor;
       const type = typeById.get(day.roomTypeId);
-      const now = inv.get(`${day.roomTypeId}|${date}`);
-      if (current === null || !type || !now) continue;
-      const capacity = now.capacity - now.outOfOrder;
+      const stock = inv.get(`${day.roomTypeId}|${date}`);
+      if (current === null || !type || !stock) continue;
+      const capacity = stock.capacity - stock.outOfOrder;
       if (capacity <= 0) continue;
       const daysOut = daysBetween(today, date);
       const lyDate = addDays(date, -364);
@@ -162,7 +233,24 @@ export async function listPriceSuggestions(
             capacity: lyStock.capacity - lyStock.outOfOrder,
           }
         : null;
-      const facts = { sold: now.sold, capacity, daysOut, lastYear };
+      const lyWeekBefore = new Date(cutoff.getTime() - 7 * DAY);
+      const forecast = forecastOn.get(date);
+      const pickup = {
+        d7: pickedUp.get(`${day.roomTypeId}|${date}`) ?? 0,
+        lastYearD7: lastYear
+          ? booked.filter((at) => at > lyWeekBefore && at <= cutoff).length
+          : null,
+      };
+      const facts = {
+        sold: stock.sold,
+        capacity,
+        daysOut,
+        lastYear,
+        forecast: forecast
+          ? { occupancyBps: forecast.occupancyBps, method: forecast.method }
+          : null,
+        pickup,
+      };
       const { bps, reasons } = suggestChange(facts);
       if (bps === 0) continue;
       const suggested = priced(current, bps, plan.roundingMinor, plan.floorMinor);
@@ -174,10 +262,12 @@ export async function listPriceSuggestions(
         currentMinor: current.toString(),
         suggestedMinor: suggested.toString(),
         changeBps: Number(((suggested - current) * 10_000n) / current),
-        sold: now.sold,
+        sold: stock.sold,
         capacity,
         daysOut,
         lastYear: lastYear ? { date: lyDate, ...lastYear } : null,
+        forecast: facts.forecast,
+        pickup,
         reasons,
       });
     }
@@ -188,6 +278,25 @@ export async function listPriceSuggestions(
       a.roomType.code.localeCompare(b.roomType.code) ||
       a.ratePlan.code.localeCompare(b.ratePlan.code),
   );
+  // Spec: AI and rules "log recommendations". Each list shown is kept, as accepting is.
+  if (out.length > 0) {
+    await recordAudit(db, {
+      action: 'rates.suggestions_shown',
+      entityType: 'property',
+      entityId: tenant.propertyId,
+      after: {
+        days: query.days,
+        items: out.map((o) => ({
+          ratePlanId: o.ratePlan.id,
+          roomTypeId: o.roomType.id,
+          date: o.date,
+          currentMinor: o.currentMinor,
+          suggestedMinor: o.suggestedMinor,
+          reasons: o.reasons,
+        })),
+      },
+    });
+  }
   return { data: out, currency: property.baseCurrency };
 }
 

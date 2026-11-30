@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { defineRoute } from './contract.ts';
+import { HkWorkload } from './housekeeping.ts';
 import { Instant, IsoDate, Uuid } from './primitives.ts';
 import { TimeOfDay } from './properties.ts';
 
@@ -281,6 +282,52 @@ export const getRota = defineRoute({
   response: Rota,
 });
 
+// Staffing suggestions (Versions V3 "staffing recommendations"; T-181; Philip approved the
+// story, with rules and minutes per job, 2026-11-27 and 2026-11-30): housekeeping work for each
+// coming day from the bookings and the occupancy forecast (T-179), in minutes, against the
+// people on the housekeeping rota. Front-desk arrivals and departures are shown as context.
+// The manager changes the rota; nothing is assigned from here.
+
+export const MAX_STAFFING_DAYS = 28;
+export const STAFFING_VERDICTS = ['SHORT', 'RIGHT', 'HEAVY', 'NO_ROTA'] as const;
+
+export const StaffingDay = z.object({
+  date: IsoDate,
+  /** Cleaning jobs expected that day, with the forecast's extra bookings. */
+  departures: z.number().int(),
+  stayovers: z.number().int(),
+  arrivals: z.number().int(),
+  deepCleans: z.number().int(),
+  /** Rooms the forecast expects beyond what is booked for that night (0 when none). */
+  expectedExtra: z.number().int(),
+  minutes: z.number().int(),
+  /** Attendant shifts the work needs: minutes over the minutes one shift holds, rounded up. */
+  needed: z.number().int(),
+  /** People on the housekeeping rota that day (draft or published). */
+  onRota: z.number().int(),
+  verdict: z.enum(STAFFING_VERDICTS),
+  /** Guests arriving and leaving, for the front desk (on the books plus the forecast). */
+  frontDesk: z.object({ arrivals: z.number().int(), departures: z.number().int() }),
+});
+
+export const getStaffingSuggestions = defineRoute({
+  ...ROTA,
+  operationId: 'getStaffingSuggestions',
+  method: 'get',
+  path: '/rotas/staffing',
+  summary: 'Housekeeping cover needed for the coming days, against the rota (T-181)',
+  description: `From today by default, 14 days (at most ${MAX_STAFFING_DAYS}). Worked out by rules from the bookings, the occupancy forecast and the hotel's minutes per job; NO_ROTA when housekeeping has no rota yet.`,
+  query: z.object({
+    from: IsoDate.optional(),
+    days: z.coerce.number().int().min(1).max(MAX_STAFFING_DAYS).default(14),
+  }),
+  response: z.object({
+    department: z.object({ id: Uuid, name: z.string() }).nullable(),
+    workload: HkWorkload,
+    days: z.array(StaffingDay),
+  }),
+});
+
 export const addRotaShift = defineRoute({
   ...ROTA,
   operationId: 'addRotaShift',
@@ -408,6 +455,7 @@ export const WORKFORCE_ROUTES = {
   createDuty,
   updateDuty,
   getRota,
+  getStaffingSuggestions,
   addRotaShift,
   updateRotaShift,
   assignShift,

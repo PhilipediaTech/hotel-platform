@@ -160,7 +160,79 @@ describe('Leave (S36)', () => {
   }, 15_000);
 });
 
+const WORKLOAD = {
+  departureMinutes: 40,
+  stayoverMinutes: 20,
+  arrivalMinutes: 10,
+  deepCleanMinutes: 90,
+  shiftMinutes: 360,
+};
+const staffingDay = (date: string, over: object) => ({
+  date,
+  departures: 0,
+  stayovers: 0,
+  arrivals: 0,
+  deepCleans: 0,
+  expectedExtra: 0,
+  minutes: 0,
+  needed: 0,
+  onRota: 0,
+  verdict: 'RIGHT',
+  frontDesk: { arrivals: 0, departures: 0 },
+  ...over,
+});
+
 describe('Rota (S36)', () => {
+  // Housekeeping cover under the rota (T-181).
+  beforeEach(() => {
+    handlers['GET /rotas/staffing'] = () =>
+      json(200, {
+        department: { id: id(81), name: 'Housekeeping' },
+        workload: WORKLOAD,
+        days: [
+          staffingDay(monday, {
+            departures: 9,
+            stayovers: 4,
+            arrivals: 2,
+            expectedExtra: 2,
+            minutes: 460,
+            needed: 2,
+            onRota: 1,
+            verdict: 'SHORT',
+            frontDesk: { arrivals: 6, departures: 9 },
+          }),
+          staffingDay(tuesday, { minutes: 200, needed: 1, onRota: 2, verdict: 'HEAVY' }),
+        ],
+      });
+  });
+
+  it('shows housekeeping cover for the coming days against the rota (T-181)', async () => {
+    stub(['rota.manage']);
+    handlers['GET /rotas'] = () =>
+      json(200, {
+        department: FB,
+        from: monday,
+        to: addDays(monday, 6),
+        shifts: [],
+        assignments: [],
+        staff: [],
+        leave: [],
+        departments: [FB],
+      });
+    renderAt('/rota');
+    const table = await screen.findByRole(
+      'table',
+      { name: 'Housekeeping cover by day' },
+      { timeout: 10_000 },
+    );
+    const [, first, second] = within(table).getAllByRole('row');
+    expect(within(first as HTMLElement).getByText('Short 1')).toBeInTheDocument();
+    expect(within(first as HTMLElement).getByText('(+2 expected)')).toBeInTheDocument();
+    expect(within(first as HTMLElement).getByText('6 in, 9 out')).toBeInTheDocument();
+    expect(within(second as HTMLElement).getByText('Heavy 1')).toBeInTheDocument();
+    expect(screen.getByText(/departure 40 min, stayover 20/)).toBeInTheDocument();
+  });
+
   it('shows the week, adds someone to a shift and publishes', async () => {
     stub(['rota.manage']);
     handlers['GET /rotas'] = () =>

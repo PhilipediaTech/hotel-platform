@@ -4688,6 +4688,8 @@ export const CROSS_TENANT_CASES: Partial<Record<OperationId, CrossTenantCase>> =
     body: () => ({ title: 'Leak', active: false }),
     untouched: bWorkUnchanged,
   },
+  // T-181: A's staffing counts only A's bookings and rota (B's rota people never appear).
+  getStaffingSuggestions: { seed: bWork, listIds: () => [] },
   getRota: {
     seed: bWork,
     query: (theirs) => ({

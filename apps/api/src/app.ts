@@ -242,7 +242,7 @@ export function createApp({
   api.use(checklistRoutes({ db, tenantDb, clock }));
   api.use(staffRoutes({ db, tenantDb, clock }));
   api.use(staffDocumentRoutes({ tenantDb, store: files, clock }));
-  api.use(workforceRoutes({ tenantDb, clock }));
+  api.use(workforceRoutes({ db, tenantDb, clock }));
   api.use(attendanceRoutes({ tenantDb, clock }));
   api.use(payrollRoutes({ tenantDb, clock }));
   api.use(posRoutes({ db, tenantDb, clock }));

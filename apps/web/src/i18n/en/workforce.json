@@ -22,6 +22,32 @@
       "stop": "Stop",
       "restart": "Start again"
     },
+    "staffing": {
+      "title": "Housekeeping cover, next 14 days",
+      "hint": "Worked out from the bookings and the forecast: departure {{departure}} min, stayover {{stayover}}, arrival check {{arrival}}, deep clean {{deep}}; {{shift}} cleaning minutes per shift. Change the minutes in Housekeeping. Change the rota above.",
+      "noDepartment": "Add a Housekeeping department (code HK) to see cover.",
+      "table": "Housekeeping cover by day",
+      "day": "Day",
+      "departures": "Departures",
+      "stayovers": "Stayovers",
+      "arrivals": "Arrivals",
+      "extra": "(+{{count}} expected)",
+      "deepCleans": "Deep cleans",
+      "minutes": "Minutes",
+      "needed": "Needed",
+      "onRota": "On rota",
+      "cover": "Cover",
+      "frontDesk": "Front desk",
+      "frontDeskDay": "{{arrivals}} in, {{departures}} out",
+      "verdict": {
+        "SHORT_one": "Short {{count}}",
+        "SHORT_other": "Short {{count}}",
+        "HEAVY_one": "Heavy {{count}}",
+        "HEAVY_other": "Heavy {{count}}",
+        "RIGHT": "Right",
+        "NO_ROTA": "No housekeeping rota yet"
+      }
+    },
     "rota": {
       "title": "Rota",
       "department": "Department",

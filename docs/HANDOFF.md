@@ -214,4 +214,4 @@ Root scripts (`dev` runs api :4000, the worker and web :5173 via `scripts/dev.mj
 
 ## Next step
 
-T-182 (better rate suggestions) is pushed on `feat/T-182-better-rate-suggestions`; no migration. The V3 AI and insight rows are done; ask Philip what comes next.
+T-183 (AI approvals guard) is pushed on `feat/T-183-ai-approvals-guard`; test only, no migration. Ask Philip what comes next (the test guide, or the parked V3 items).

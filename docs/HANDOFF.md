@@ -214,4 +214,4 @@ Root scripts (`dev` runs api :4000, the worker and web :5173 via `scripts/dev.mj
 
 ## Next step
 
-T-181 (staffing suggestions) is pushed on `feat/T-181-staffing-suggestions`; no migration. Next: T-182 better rate suggestions.
+T-182 (better rate suggestions) is pushed on `feat/T-182-better-rate-suggestions`; no migration. The V3 AI and insight rows are done; ask Philip what comes next.

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { defineRoute } from './contract.ts';
+import { FORECAST_METHODS } from './pace.ts';
 import { AmountMinor, IsoDate, Uuid } from './primitives.ts';
 
 // Price suggestions (PRD M14-13 "As a revenue user, I see suggested price changes per room type
@@ -9,7 +10,8 @@ import { AmountMinor, IsoDate, Uuid } from './primitives.ts';
 // last year at the same point before arrival, and how last year finished. Only best-available
 // (BAR) plans are suggested on; derived plans follow them. Accepting writes the price into the
 // rate calendar like any other price change, audited; nothing is stored until then. Strategy:
-// Professional and Group plans (module "pricing").
+// Professional and Group plans (module "pricing"). T-182 adds the hotel's occupancy forecast
+// (T-179) and the room type's 7-day pickup against last year; each list shown is audited.
 
 export const PriceSuggestionItem = z
   .object({
@@ -34,6 +36,12 @@ export const PriceSuggestionItem = z
         capacity: z.number().int(),
       })
       .nullable(),
+    /** The hotel's occupancy forecast for the night (T-179). */
+    forecast: z
+      .object({ occupancyBps: z.number().int(), method: z.enum(FORECAST_METHODS) })
+      .nullable(),
+    /** Rooms of this type booked in the last 7 days; last year's same 7 days at this point. */
+    pickup: z.object({ d7: z.number().int(), lastYearD7: z.number().int().nullable() }),
     reasons: z.array(z.string()),
   })
   .meta({ id: 'PriceSuggestion' });

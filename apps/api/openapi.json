@@ -18422,6 +18422,47 @@
               "capacity"
             ]
           },
+          "forecast": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "occupancyBps": {
+                "type": "integer"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "LAST_YEAR",
+                  "RECENT_WEEKS",
+                  "ON_THE_BOOKS"
+                ]
+              }
+            },
+            "required": [
+              "occupancyBps",
+              "method"
+            ]
+          },
+          "pickup": {
+            "type": "object",
+            "properties": {
+              "d7": {
+                "type": "integer"
+              },
+              "lastYearD7": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "d7",
+              "lastYearD7"
+            ]
+          },
           "reasons": {
             "type": "array",
             "items": {
@@ -18440,6 +18481,8 @@
           "capacity",
           "daysOut",
           "lastYear",
+          "forecast",
+          "pickup",
           "reasons"
         ]
       },

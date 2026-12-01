@@ -58,3 +58,83 @@ describe('suggestChange', () => {
     expect(suggestChange({ sold: 10, capacity: 20, daysOut: 10, lastYear: ly(9, 15) }).bps).toBe(0);
   });
 });
+
+// T-182: the hotel's occupancy forecast (T-179) and 7-day pickup against last year.
+describe('suggestChange with the forecast and pickup (T-182)', () => {
+  const fc = (occupancyBps: number, method = 'LAST_YEAR') => ({ occupancyBps, method });
+
+  it('raises a night the forecast expects to be nearly full, within a month', () => {
+    expect(
+      suggestChange({
+        sold: 8,
+        capacity: 20,
+        daysOut: 12,
+        lastYear: null,
+        forecast: fc(9200),
+        pickup: { d7: 3, lastYearD7: null },
+      }),
+    ).toEqual({
+      bps: 1000,
+      reasons: [
+        'Forecast to be nearly full: 40% sold (8 of 20) 12 days out',
+        'forecast 92% for the hotel that night (from last year)',
+        '+3 booked in the last 7 days',
+      ],
+    });
+    // Too far out, or a forecast that is only what is on the books: no change on it.
+    expect(
+      suggestChange({ sold: 8, capacity: 20, daysOut: 45, lastYear: null, forecast: fc(9200) }).bps,
+    ).toBe(0);
+    expect(
+      suggestChange({
+        sold: 8,
+        capacity: 20,
+        daysOut: 12,
+        lastYear: null,
+        forecast: fc(9200, 'ON_THE_BOOKS'),
+      }).bps,
+    ).toBe(0);
+  });
+
+  it('raises a little when the last 7 days picked up faster than last year', () => {
+    expect(
+      suggestChange({
+        sold: 6,
+        capacity: 20,
+        daysOut: 20,
+        lastYear: ly(5, 12),
+        forecast: fc(5500, 'RECENT_WEEKS'),
+        pickup: { d7: 4, lastYearD7: 1 },
+      }),
+    ).toEqual({
+      bps: 500,
+      reasons: [
+        'Picking up faster than last year: 30% sold (6 of 20) 20 days out',
+        'last year: 25% at this point, 60% in the end',
+        'forecast 55% for the hotel that night (from recent weeks)',
+        '+4 booked in the last 7 days, last year +1',
+      ],
+    });
+    // Faster, but only by one.
+    expect(
+      suggestChange({
+        sold: 6,
+        capacity: 20,
+        daysOut: 20,
+        lastYear: ly(5, 12),
+        pickup: { d7: 2, lastYearD7: 1 },
+      }).bps,
+    ).toBe(0);
+  });
+
+  it('holds a weak night close in when the forecast still expects it to fill', () => {
+    expect(
+      suggestChange({ sold: 2, capacity: 20, daysOut: 5, lastYear: ly(8, 10), forecast: fc(6500) })
+        .bps,
+    ).toBe(0);
+    expect(
+      suggestChange({ sold: 2, capacity: 20, daysOut: 5, lastYear: ly(8, 10), forecast: fc(4000) })
+        .bps,
+    ).toBe(-1000);
+  });
+});

@@ -214,4 +214,4 @@ Root scripts (`dev` runs api :4000, the worker and web :5173 via `scripts/dev.mj
 
 ## Next step
 
-T-184 (Noventra landing page) is pushed on `feat/T-184-landing-page`; site only, no migration, one new dependency (three.js). Before production: set `PUBLIC_APP_ORIGIN` and `PUBLIC_CONTACT_EMAIL` for the site build, and check on the staging host that `/` shows the landing page and `/<slug>` the booking page (`public/_redirects`). Philip is walking through the test guide (Part 1 done; Part 1.7 step 5 and 1.8 step 1 corrected to use the Owner). Fix what he reports, then ask what comes next (parked V3 items, flat and capped taxes, go-live tickets).
+T-185 (landing page wording: "Africa and the UK") is pushed on `feat/T-185-landing-wording`; site only. Still to do before production for the site: set `PUBLIC_APP_ORIGIN` and `PUBLIC_CONTACT_EMAIL`, and check `public/_redirects` on the staging host. Philip is walking through the test guide (Part 1 done). Fix what he reports, then ask what comes next (parked V3 items, flat and capped taxes, go-live tickets).

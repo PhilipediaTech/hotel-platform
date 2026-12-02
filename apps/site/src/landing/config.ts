@@ -29,7 +29,7 @@ export interface Device {
 }
 
 /**
- * The 3D hero is about 170 KB zipped, so it loads only where it costs the visitor little and
+ * The 3D hero is about 130 KB zipped, so it loads only where it costs the visitor little and
  * they want motion. Everyone else keeps the drawn still of the hotel already on the page.
  */
 export function wants3d(device: Device): boolean {

@@ -1,5 +1,125 @@
 ---
-import '../booking/site.css';
+// The Noventra landing page (T-184). Static: links are fixed at build time from
+// PUBLIC_APP_ORIGIN and PUBLIC_CONTACT_EMAIL; main.ts adds the menu, reveals and 3D hero.
+import '../landing/landing.css';
+import { links } from '../landing/config.ts';
+
+const { signIn, signUp, contact } = links(
+  import.meta.env.PUBLIC_APP_ORIGIN,
+  import.meta.env.PUBLIC_CONTACT_EMAIL,
+);
+const year = new Date().getFullYear();
+
+const features = [
+  {
+    icon: 'calendar',
+    title: 'Reservations and online booking',
+    text: 'Your own booking page with deposits online, holds that release themselves, groups, allotments and company rates.',
+  },
+  {
+    icon: 'key',
+    title: 'Front desk',
+    text: 'Check guests in with an ID scan, take walk-ins, move rooms and extend stays. It keeps working when the internet drops.',
+  },
+  {
+    icon: 'wallet',
+    title: 'Bills and payments',
+    text: 'Split bills, deposits, refunds and payment links. Bank transfers are matched to the right bill, and every shift is counted.',
+  },
+  {
+    icon: 'moon',
+    title: 'Night audit and reports',
+    text: 'Close the day with one click: flash report, cashier report, tax report and trial balance ready by morning.',
+  },
+  {
+    icon: 'broom',
+    title: 'Housekeeping and maintenance',
+    text: 'A live room board, task lists on attendants’ phones, maintenance jobs and rooms out of order.',
+  },
+  {
+    icon: 'glass',
+    title: 'Restaurant and bar',
+    text: 'A till, a kitchen screen, charges to the room, and voids and discounts that need a manager’s approval.',
+  },
+  {
+    icon: 'box',
+    title: 'Stock and purchasing',
+    text: 'Stores, recipes that use up stock, purchase orders and expenses, each with its own approval.',
+  },
+  {
+    icon: 'spark',
+    title: 'Events and spaces',
+    text: 'Halls and meeting rooms, with quotes, deposits and confirmed events on the same calendar.',
+  },
+  {
+    icon: 'people',
+    title: 'Staff',
+    text: 'Clock-in, leave, tasks and shift handovers, with a role for every job and nothing more than it needs.',
+  },
+  {
+    icon: 'globe',
+    title: 'Booking sites',
+    text: 'Sell on the big booking sites through a channel manager, with rooms and rates kept in step.',
+  },
+  {
+    icon: 'chat',
+    title: 'Guests',
+    text: 'WhatsApp messages, online check-in before arrival, and a review request after every stay.',
+  },
+  {
+    icon: 'brain',
+    title: 'An assistant that asks first',
+    text: 'Ask about your figures and get price suggestions and summaries. Nothing changes without a person’s OK.',
+  },
+];
+
+const icons: Record<string, string> = {
+  calendar:
+    '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>',
+  wallet:
+    '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M16 13.5h2"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  broom:
+    '<path d="M14 3l-4 9M7 12h8l2 9H5z"/><path d="M9 16v5M13 16v5"/>',
+  glass: '<path d="M6 3h12l-1 7a5 5 0 0 1-10 0z"/><path d="M12 15v6M8 21h8"/>',
+  box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+  spark: '<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',
+  people:
+    '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  globe:
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
+  brain:
+    '<path d="M12 4v16M8 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.5A3 3 0 0 0 8 18a2 2 0 0 0 4 2"/><path d="M16 4a3 3 0 0 1 3 3 3 3 0 0 1 1 5.5A3 3 0 0 1 16 18a2 2 0 0 1-4 2"/>',
+};
+
+const faqs = [
+  {
+    q: 'Do we need servers or anything installed?',
+    a: 'No. Noventra runs in the browser on computers, tablets and phones, and staff can add it to their home screen like an app.',
+  },
+  {
+    q: 'What happens when the internet goes down?',
+    a: 'The front desk and the restaurant keep working on the device. What was done offline is sent, with the time it really happened, as soon as the connection is back.',
+  },
+  {
+    q: 'Can we bring our data from the old system?',
+    a: 'Yes. Rooms, rates, guests, companies, opening balances and future bookings come in from spreadsheets, and every row is checked before anything is saved.',
+  },
+  {
+    q: 'How do our staff get in?',
+    a: 'The owner invites each person by email or phone and gives them a role. They set their own password; managers and finance also use two-step sign-in.',
+  },
+  {
+    q: 'Does the AI change anything on its own?',
+    a: 'No. It reads, explains and suggests. Anything that changes a booking, a bill or a price waits for a person to approve it.',
+  },
+  {
+    q: 'How much does it cost?',
+    a: 'Plans are priced per active room each month, so a small guest house pays less than a large hotel. Talk to us and we’ll send a price for your hotel.',
+  },
+];
 ---
 
 <!doctype html>
@@ -7,13 +127,386 @@ import '../booking/site.css';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="referrer" content="no-referrer" />
-    <meta name="robots" content="noindex" />
-    <title>Book your stay</title>
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#071416" />
+    <title>Noventra · The new era of hotel management</title>
+    <meta
+      name="description"
+      content="Noventra runs reservations, front desk, housekeeping, restaurant, stock and the books for independent hotels, and shows owners where every naira goes."
+    />
+    <meta property="og:title" content="Noventra · The new era of hotel management" />
+    <meta
+      property="og:description"
+      content="One system for the whole hotel, built for how hotels in Nigeria and across Africa really work."
+    />
+    <meta property="og:type" content="website" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b3b35'/%3E%3Cpath d='M9 23V9l14 14V9' fill='none' stroke='%235eead4' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
   </head>
   <body>
-    <main id="app" aria-live="polite"><p class="note">Loading…</p></main>
-    <noscript><p class="note">Please turn on JavaScript to book a room.</p></noscript>
-    <script src="../booking/main.ts"></script>
+    <a class="skip" href="#main">Skip to the content</a>
+
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/" aria-label="Noventra home">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9"></rect>
+            <path d="M9 23V9l14 14V9"></path>
+          </svg>
+          <span>Noventra</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+          <span class="sr-only">Menu</span>
+          <span class="bars" aria-hidden="true"></span>
+        </button>
+        <nav id="menu" class="menu" aria-label="Main">
+          <a href="#features">Features</a>
+          <a href="#owners">For owners</a>
+          <a href="#how">How it works</a>
+          <a href="#faq">Questions</a>
+          <a class="menu-signin" href={signIn}>Sign in</a>
+          <a class="btn btn-small btn-primary" href={signUp}>Get started</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="dot" aria-hidden="true"></span> For independent hotels in Nigeria and beyond</p>
+            <h1 id="hero-title">The new era of <em>running a hotel</em>.</h1>
+            <p class="lead">
+              Noventra brings reservations, the front desk, housekeeping, the restaurant, stock and the
+              books into one system, and puts the whole hotel in the owner’s pocket.
+            </p>
+            <div class="actions">
+              <a class="btn btn-primary" href={signUp}>Get started</a>
+              <a class="btn btn-ghost" href={contact}>Talk to us</a>
+            </div>
+            <ul class="hero-facts">
+              <li><strong>Every naira</strong> traced from the till to the bank</li>
+              <li><strong>Keeps working</strong> when the internet drops</li>
+              <li><strong>Owners see it all</strong> from their phone</li>
+            </ul>
+          </div>
+
+          <div class="stage" data-stage>
+            <div class="stage-3d" data-stage-3d></div>
+            <svg class="still" viewBox="0 0 520 520" aria-hidden="true">
+              <defs>
+                <radialGradient id="moonGlow">
+                  <stop offset="0" stop-color="#e9f3ff" stop-opacity=".9"></stop>
+                  <stop offset="1" stop-color="#e9f3ff" stop-opacity="0"></stop>
+                </radialGradient>
+                <linearGradient id="towerSide" x1="0" x2="1">
+                  <stop offset="0" stop-color="#1d4049"></stop>
+                  <stop offset="1" stop-color="#112a31"></stop>
+                </linearGradient>
+              </defs>
+              <circle cx="120" cy="96" r="60" fill="url(#moonGlow)"></circle>
+              <circle cx="120" cy="96" r="16" fill="#eef6ff"></circle>
+              <ellipse cx="260" cy="440" rx="215" ry="56" fill="#16252a"></ellipse>
+              <ellipse cx="260" cy="440" rx="215" ry="56" fill="none" stroke="#2dd4bf" stroke-width="2" opacity=".8"></ellipse>
+              <rect x="150" y="380" width="220" height="52" rx="4" fill="#cfc4ad"></rect>
+              <rect x="166" y="394" width="188" height="26" rx="2" fill="#ffb866"></rect>
+              <rect x="190" y="100" width="140" height="282" fill="url(#towerSide)"></rect>
+              <g fill="#e6ddcb">
+                <rect x="184" y="98" width="152" height="5"></rect>
+                <rect x="184" y="145" width="152" height="4"></rect>
+                <rect x="184" y="192" width="152" height="4"></rect>
+                <rect x="184" y="239" width="152" height="4"></rect>
+                <rect x="184" y="286" width="152" height="4"></rect>
+                <rect x="184" y="333" width="152" height="4"></rect>
+              </g>
+              <g class="still-windows">
+                <rect x="200" y="112" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="226" y="112" width="20" height="22" fill="#13252b"></rect>
+                <rect x="252" y="112" width="20" height="22" fill="#5eead4"></rect>
+                <rect x="278" y="112" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="304" y="112" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="200" y="159" width="20" height="22" fill="#5eead4"></rect>
+                <rect x="226" y="159" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="252" y="159" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="278" y="159" width="20" height="22" fill="#13252b"></rect>
+                <rect x="304" y="159" width="20" height="22" fill="#ff8f7a"></rect>
+                <rect x="200" y="206" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="226" y="206" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="252" y="206" width="20" height="22" fill="#13252b"></rect>
+                <rect x="278" y="206" width="20" height="22" fill="#5eead4"></rect>
+                <rect x="304" y="206" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="200" y="253" width="20" height="22" fill="#13252b"></rect>
+                <rect x="226" y="253" width="20" height="22" fill="#5eead4"></rect>
+                <rect x="252" y="253" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="278" y="253" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="304" y="253" width="20" height="22" fill="#13252b"></rect>
+                <rect x="200" y="300" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="226" y="300" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="252" y="300" width="20" height="22" fill="#5eead4"></rect>
+                <rect x="278" y="300" width="20" height="22" fill="#ff8f7a"></rect>
+                <rect x="304" y="300" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="200" y="347" width="20" height="22" fill="#5eead4"></rect>
+                <rect x="226" y="347" width="20" height="22" fill="#13252b"></rect>
+                <rect x="252" y="347" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="278" y="347" width="20" height="22" fill="#ffc46b"></rect>
+                <rect x="304" y="347" width="20" height="22" fill="#5eead4"></rect>
+              </g>
+              <rect x="226" y="72" width="68" height="26" fill="#16323a"></rect>
+              <rect x="276" y="34" width="3" height="40" fill="#cfc4ad"></rect>
+              <circle cx="277.5" cy="32" r="4" fill="#ff4d4d"></circle>
+              <rect x="380" y="414" width="70" height="20" rx="3" fill="#38bdf8"></rect>
+              <g fill="#1f7a52">
+                <path d="M96 438c4-40 8-70 18-96l4 2c-8 26-12 56-14 94z" fill="#6b5440"></path>
+                <path d="M116 344c-20-6-40 0-52 14 18-6 36-6 52-14zM116 344c4-20 20-30 38-30-12 8-22 18-38 30zM116 344c18-8 38-4 50 8-16-2-34-4-50-8zM116 344c-10-14-28-20-44-16 16 2 30 8 44 16z"></path>
+                <path d="M430 432c-2-34-6-58-16-80l4-2c10 22 14 46 16 82z" fill="#6b5440"></path>
+                <path d="M416 352c18-8 36-4 48 8-14-2-32-4-48-8zM416 352c-16-8-34-6-46 6 16-4 30-4 46-6zM416 352c-2-18 8-30 24-36-8 10-16 22-24 36zM416 352c-6-14-20-22-36-22 14 6 26 12 36 22z"></path>
+              </g>
+            </svg>
+            <ul class="legend" aria-label="Window colours">
+              <li><span class="swatch occupied" aria-hidden="true"></span>Occupied</li>
+              <li><span class="swatch ready" aria-hidden="true"></span>Ready</li>
+              <li><span class="swatch attention" aria-hidden="true"></span>Needs attention</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" aria-label="What Noventra covers">
+        <ul class="wrap band-list">
+          <li>Reservations</li>
+          <li>Front desk</li>
+          <li>Payments</li>
+          <li>Night audit</li>
+          <li>Housekeeping</li>
+          <li>Restaurant and bar</li>
+          <li>Stock</li>
+          <li>Events</li>
+          <li>Staff</li>
+          <li>Booking sites</li>
+          <li>Owner reports</li>
+        </ul>
+      </section>
+
+      <section class="section leakage" aria-labelledby="leak-title">
+        <div class="wrap split">
+          <div data-reveal>
+            <p class="kicker">Revenue Leakage Guard</p>
+            <h2 id="leak-title">Stop money quietly walking out of the hotel.</h2>
+            <p>
+              Voided items, big discounts, rooms sold below their price and short cash at the end of a
+              shift are flagged the moment they happen. The ones that matter wait for the owner or the
+              general manager to approve, wherever they are.
+            </p>
+            <ul class="ticks">
+              <li>Approvals from your phone, with a time limit for each kind</li>
+              <li>Every change in the audit log: who, what and when</li>
+              <li>Each cashier shift counted, and any difference explained</li>
+            </ul>
+          </div>
+          <div class="panel alerts" data-reveal>
+            <div class="panel-head">
+              <span>Waiting for you</span>
+              <span class="pill">3 new</span>
+            </div>
+            <ul>
+              <li>
+                <span class="tone warn" aria-hidden="true"></span>
+                <div><strong>Void of a restaurant item</strong><small>Pool Bar · ₦6,000 · reason given</small></div>
+                <span class="chip">Approve</span>
+              </li>
+              <li>
+                <span class="tone warn" aria-hidden="true"></span>
+                <div><strong>Rate below the floor</strong><small>Room 204 · 2 nights · company rate</small></div>
+                <span class="chip">Approve</span>
+              </li>
+              <li>
+                <span class="tone bad" aria-hidden="true"></span>
+                <div><strong>Shift closed short</strong><small>Front desk · ₦2,000 · explained</small></div>
+                <span class="chip quiet">Review</span>
+              </li>
+            </ul>
+            <p class="panel-note">Sample figures</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section" aria-labelledby="features-title">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <p class="kicker">One system</p>
+            <h2 id="features-title">Everything your hotel runs on, finally talking to each other.</h2>
+            <p>
+              A booking becomes a stay, the stay becomes a bill, the bill reaches the books, and the
+              owner sees it the next morning. No re-typing between departments.
+            </p>
+          </div>
+          <ul class="features">
+            {
+              features.map((f) => (
+                <li class="feature" data-reveal>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[f.icon]} />
+                  <h3>{f.title}</h3>
+                  <p>{f.text}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section id="owners" class="section owners" aria-labelledby="owners-title">
+        <div class="wrap split">
+          <div class="phone" data-reveal aria-hidden="true">
+            <div class="phone-screen">
+              <p class="phone-hotel">Lagoon View Hotel · Today</p>
+              <div class="phone-big">
+                <span>Rooms sold</span>
+                <strong>82%</strong>
+                <div class="meter"><span></span></div>
+              </div>
+              <div class="phone-row">
+                <div><span>Revenue</span><strong>₦3.45m</strong></div>
+                <div><span>Average rate</span><strong>₦62,000</strong></div>
+              </div>
+              <div class="phone-bars">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <p class="phone-ask">“Why was the bar down on Tuesday?”</p>
+              <p class="phone-answer">Two events moved to Saturday; bar sales per guest were steady.</p>
+              <p class="phone-note">Sample figures</p>
+            </div>
+          </div>
+          <div data-reveal>
+            <p class="kicker">For owners</p>
+            <h2 id="owners-title">Your hotel, from anywhere.</h2>
+            <p>
+              See today’s rooms, money and alerts from your phone, approve what needs you, and ask
+              questions about the figures in plain words. Own more than one hotel? See them side by side.
+            </p>
+            <ul class="ticks">
+              <li>A summary of the day in plain words</li>
+              <li>Approvals and alerts in one inbox</li>
+              <li>Every property in one group view</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section local" aria-labelledby="local-title">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <p class="kicker">Built for here</p>
+            <h2 id="local-title">Made for how hotels here really work.</h2>
+          </div>
+          <ul class="tiles">
+            <li data-reveal><strong>₦ and $</strong><span>Bills in naira, payments in dollars, at the rate you set.</span></li>
+            <li data-reveal><strong>Taxes set up</strong><span>VAT, consumption tax and service charge on the right lines.</span></li>
+            <li data-reveal><strong>Bank transfers</strong><span>Transfers matched to bills, plus card payments and payment links.</span></li>
+            <li data-reveal><strong>WhatsApp</strong><span>Confirmations, reminders and check-in links where guests already are.</span></li>
+            <li data-reveal><strong>Offline</strong><span>The front desk and restaurant keep going when the connection fails.</span></li>
+            <li data-reveal><strong>5 countries</strong><span>Ready for Nigeria, Ghana, Kenya, Uganda and the United Kingdom.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="how" class="section how" aria-labelledby="how-title">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <p class="kicker">How it works</p>
+            <h2 id="how-title">From sign-up to your first guest.</h2>
+          </div>
+          <ol class="steps">
+            <li data-reveal>
+              <span class="step-no">1</span>
+              <h3>Sign up</h3>
+              <p>Create your hotel and follow the setup checklist: rooms, prices, taxes and your team.</p>
+            </li>
+            <li data-reveal>
+              <span class="step-no">2</span>
+              <h3>Bring your data</h3>
+              <p>Import rooms, rates, guests and future bookings from spreadsheets. Each row is checked first.</p>
+            </li>
+            <li data-reveal>
+              <span class="step-no">3</span>
+              <h3>Go live</h3>
+              <p>We train each role with you, then you switch on. The aim is two working days from sign-up.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section trust" aria-labelledby="trust-title">
+        <div class="wrap split">
+          <div data-reveal>
+            <p class="kicker">Safe by default</p>
+            <h2 id="trust-title">The right people see the right things.</h2>
+            <p>
+              Ready-made roles for every job, from front desk to auditor, or make your own. Owners,
+              managers and finance use two-step sign-in. Each hotel’s data is kept apart from every
+              other hotel’s.
+            </p>
+          </div>
+          <ul class="trust-list" data-reveal>
+            <li><strong>16</strong><span>ready-made staff roles</span></li>
+            <li><strong>2-step</strong><span>sign-in for owners and managers</span></li>
+            <li><strong>Audit log</strong><span>of who changed what, and when</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="faq" class="section faq" aria-labelledby="faq-title">
+        <div class="wrap narrow">
+          <div class="section-head" data-reveal>
+            <p class="kicker">Questions</p>
+            <h2 id="faq-title">What hotels ask us.</h2>
+          </div>
+          <div class="faq-list">
+            {
+              faqs.map((f) => (
+                <details data-reveal>
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="cta" aria-labelledby="cta-title">
+        <div class="wrap cta-inner" data-reveal>
+          <h2 id="cta-title">Ready for the new era?</h2>
+          <p>Set up your hotel today, or talk to us first. We’ll help you bring everything across.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href={signUp}>Get started</a>
+            <a class="btn btn-ghost" href={contact}>Talk to us</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <a class="brand" href="/" aria-label="Noventra home">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9"></rect>
+            <path d="M9 23V9l14 14V9"></path>
+          </svg>
+          <span>Noventra</span>
+        </a>
+        <p class="footer-guest">Booking a room? Use the link your hotel sent you.</p>
+        <nav class="footer-links" aria-label="Footer">
+          <a href={signIn}>Staff sign-in</a>
+          <a href={contact}>Contact</a>
+        </nav>
+        <p class="footer-copy">© {year} Noventra</p>
+      </div>
+    </footer>
+
+    <script src="../landing/main.ts"></script>
   </body>
 </html>

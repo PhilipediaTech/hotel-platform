@@ -79,6 +79,14 @@ Pinned on 2026-10-22 from the npm registry and nodejs.org. Exact versions only (
 | uqr                                                  | 0.1.3                                      | T-011; QR matrix for MFA set-up (MIT, no dependencies)                            |
 | pg-boss                                              | 12.38.0                                    | T-021; `apps/api` worker. Brings its peer `@opentelemetry/api` 1.10.0             |
 
+## Site (`apps/site`)
+
+| Package      | Version | Notes                                                                                   |
+| ------------ | ------- | --------------------------------------------------------------------------------------- |
+| astro        | 7.4.7   | dev; booking page (T-113) and landing page (T-184)                                      |
+| three        | 0.187.0 | T-184; the landing page's 3D hero, its own chunk loaded on demand (about 130 KB zipped) |
+| @types/three | 0.187.0 | dev                                                                                     |
+
 ## Stack (planned)
 
 | Package          | Version | Ticket              |

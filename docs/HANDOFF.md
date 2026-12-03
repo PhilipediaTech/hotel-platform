@@ -177,7 +177,7 @@ packages/shared @hotel/shared   errors.ts: ERROR_HTTP_STATUS, ErrorCode, ErrorEn
   src/imports.ts                IMPORT_COLUMNS, parseSheet (cell checks), parseCsv, templateCsv
   src/permissions.ts            PERMISSIONS catalogue, HOTEL_PERMISSION_CODES, RoleLimits
 deploy/         T-005: environments.json (public URLs, Render names), README.md (what is prepared, Philip’s account checklist); render.yaml and render.staging.yaml at the root; .github/workflows/deploy-production.yml
-docs/           PROGRESS, HANDOFF, VERSIONS, RELEASE-NOTES (load test results), SECURITY (ASVS checklist, audit waivers, open items), adr/000–023
+docs/           PROGRESS, HANDOFF, VERSIONS, RELEASE-NOTES (load test results), SECURITY (ASVS checklist, audit waivers, open items), adr/000–025, MARKETPLACE (planned marketplace tickets T-187 to T-201)
 load/           T-101 load tests (README.md): prepare.ts (load-test hotel via the API in-process → load/.session.json, git-ignored), api.ts (quiet API), verify.ts (no night oversold), night-audit.ts (timer); k6/ scripts run by k6, not Node (ESLint ignores them)
 ```
 
@@ -214,4 +214,4 @@ Root scripts (`dev` runs api :4000, the worker and web :5173 via `scripts/dev.mj
 
 ## Next step
 
-T-185 (landing page wording: "Africa and the UK") is pushed on `feat/T-185-landing-wording`; site only. Still to do before production for the site: set `PUBLIC_APP_ORIGIN` and `PUBLIC_CONTACT_EMAIL`, and check `public/_redirects` on the staging host. Philip is walking through the test guide (Part 1 done). Fix what he reports, then ask what comes next (parked V3 items, flat and capped taxes, go-live tickets).
+T-186 (marketplace plan) is pushed on `feat/T-186-marketplace-plan`, stacked on T-185; docs only. Philip approved ADR-024 (marketplace) and ADR-025 (subscription prices, ₦165,000 base) on 2026-12-03, and the schema changes they need. He is walking through the test guide first (Part 1 done): fix what he reports and build nothing new until he says the guide is finished. Then start docs/MARKETPLACE.md at T-187. Before T-189 Paystack must confirm splits and refunds; before launch a lawyer reviews the terms. Ask before adding a map library or a tile provider (T-193).

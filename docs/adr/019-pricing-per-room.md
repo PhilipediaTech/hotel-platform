@@ -1,6 +1,6 @@
 # ADR-019: Price per active room per month in local currency, with minimums
 
-- **Status:** Proposed — validate with design partners
+- **Status:** Accepted in a new form: base plus per room, in ADR-025 (Philip, 2026-12-03)
 - **Source:** Master Specification v3.0, tab 10 (Decision Log)
 
 ## Context

@@ -31,7 +31,12 @@ export function createFakeEmailProvider(logger?: Logger): FakeEmailProvider {
     sent,
     send(message) {
       sent.push(message);
-      logger?.info({ email: message }, `Email (not sent, fake provider): ${message.subject}`);
+      // The text goes in the message, not a field: fields are printed as JSON, which glues
+      // "\n\n…" to a link and breaks it when it is clicked or copied.
+      logger?.info(
+        { tag: message.tag, to: message.to },
+        `Email (not sent, fake provider): ${message.subject}\n\n${message.text}\n`,
+      );
       return Promise.resolve();
     },
     lastTo(to) {

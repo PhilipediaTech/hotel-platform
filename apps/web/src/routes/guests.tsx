@@ -97,7 +97,7 @@ export function GuestsPage() {
           </Button>
         )}
       </form>
-      {adding && <NewGuestForm onDone={() => setAdding(false)} />}
+      {adding && <GuestForm guest={null} onDone={() => setAdding(false)} />}
       {search.error && (
         <Alert tone="critical" className="mt-3">
           {errorMessage(search.error)}
@@ -145,84 +145,6 @@ export function GuestsPage() {
   );
 }
 
-function NewGuestForm({ onDone }: { onDone: () => void }) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const { currentPropertyId } = useSession();
-  const [d, setD] = useState({ firstName: '', lastName: '', phone: '', email: '' });
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const save = useMutation({
-    mutationFn: async () =>
-      api.call('createGuest', {
-        body: validated(GuestBody, {
-          firstName: d.firstName,
-          lastName: d.lastName,
-          phone: orNull(d.phone),
-          email: orNull(d.email),
-        }),
-      }),
-    onSuccess: (guest) => {
-      void queryClient.invalidateQueries({ queryKey: guestsKey(currentPropertyId) });
-      void navigate(`/guests/${guest.id}`);
-    },
-    onError: (error) => setErrors(fieldErrorsOf(error)),
-  });
-  const set = (k: keyof typeof d) => (e: { target: { value: string } }) =>
-    setD((x) => ({ ...x, [k]: e.target.value }));
-  return (
-    <form
-      noValidate
-      aria-label={t('guests.add')}
-      className="mt-3 rounded-md border border-border bg-surface p-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        setErrors({});
-        save.mutate();
-      }}
-    >
-      <div className="grid gap-x-4 sm:grid-cols-2">
-        <Field
-          label={t('guests.firstName')}
-          value={d.firstName}
-          onChange={set('firstName')}
-          error={errors['firstName']}
-        />
-        <Field
-          label={t('guests.lastName')}
-          value={d.lastName}
-          onChange={set('lastName')}
-          error={errors['lastName']}
-        />
-        <Field
-          label={t('guests.phone')}
-          type="tel"
-          hint={t('guests.phoneHint')}
-          value={d.phone}
-          onChange={set('phone')}
-          error={errors['phone']}
-        />
-        <Field
-          label={t('guests.email')}
-          type="email"
-          value={d.email}
-          onChange={set('email')}
-          error={errors['email']}
-        />
-      </div>
-      <FormError error={save.error} />
-      <div className="flex gap-2">
-        <Button type="submit" disabled={save.isPending}>
-          {t('guests.save')}
-        </Button>
-        <Button variant="secondary" onClick={onDone}>
-          {t('guests.cancel')}
-        </Button>
-      </div>
-    </form>
-  );
-}
-
 function FormError({ error }: { error: unknown }) {
   if (!(error instanceof ApiError) || Object.keys(serverErrors(error)).length > 0) return null;
   return (
@@ -263,7 +185,7 @@ export function GuestProfilePage() {
         </Alert>
       ) : (
         <>
-          <GuestForm key={g.updatedAt} guest={g} />
+          <GuestDetails guest={g} />
           {g.flags && <FlagsForm key={`flags-${g.updatedAt}`} guest={g} />}
           <MergePanel guest={g} />
           <p className="mt-6 text-sm text-text-muted">{t('guests.staysLater')}</p>
@@ -282,35 +204,83 @@ function useSaved() {
   };
 }
 
-function GuestForm({ guest }: { guest: Guest }) {
+/** The profile as text, so a saved form closes; **Edit details** opens it again (T-205). */
+function GuestDetails({ guest }: { guest: Guest }) {
   const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  if (editing) return <GuestForm guest={guest} onDone={() => setEditing(false)} />;
+  const rows = [
+    ['phone', guest.phone],
+    ['email', guest.email],
+    ['nationality', guest.nationality],
+    ['tags', labelsText(guest.preferences.tags)],
+    ['notes', guest.preferences.notes],
+    ['marketing', t(guest.marketingConsent ? 'guests.yes' : 'guests.no')],
+  ] as const;
+  return (
+    <section
+      aria-labelledby="guest-details"
+      className="mt-4 rounded-md border border-border bg-surface p-4"
+    >
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 id="guest-details" className="font-semibold">
+          {t('guests.details')}
+        </h2>
+        <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
+          {t('guests.edit')}
+        </Button>
+      </div>
+      <dl className="grid gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
+        {rows.map(([name, value]) => (
+          <div key={name}>
+            <dt className="text-text-muted">{t(`guests.${name}`)}</dt>
+            <dd className="whitespace-pre-line">{value || '—'}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/** Adds a guest (`guest` null) or edits one. */
+function GuestForm({ guest, onDone }: { guest: Guest | null; onDone: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const saved = useSaved();
   const [d, setD] = useState({
-    firstName: guest.firstName,
-    lastName: guest.lastName,
-    phone: guest.phone ?? '',
-    email: guest.email ?? '',
-    nationality: guest.nationality ?? '',
-    notes: guest.preferences.notes ?? '',
-    tags: labelsText(guest.preferences.tags),
-    marketingConsent: guest.marketingConsent,
+    firstName: guest?.firstName ?? '',
+    lastName: guest?.lastName ?? '',
+    phone: guest?.phone ?? '',
+    email: guest?.email ?? '',
+    nationality: guest?.nationality ?? '',
+    notes: guest?.preferences.notes ?? '',
+    tags: labelsText(guest?.preferences.tags ?? []),
+    marketingConsent: guest?.marketingConsent ?? false,
   });
   const [errors, setErrors] = useState<FieldErrors>({});
   const save = useMutation({
-    mutationFn: async () =>
-      api.call('updateGuest', {
-        params: { guestId: guest.id },
-        body: validated(GuestPatchBody, {
-          firstName: d.firstName,
-          lastName: d.lastName,
-          phone: orNull(d.phone),
-          email: orNull(d.email),
-          nationality: orNull(d.nationality),
-          preferences: { notes: orNull(d.notes), tags: labelsFrom(d.tags) },
-          marketingConsent: d.marketingConsent,
-        }),
-      }),
-    onSuccess: saved,
+    mutationFn: async () => {
+      const body = {
+        firstName: d.firstName,
+        lastName: d.lastName,
+        phone: orNull(d.phone),
+        email: orNull(d.email),
+        nationality: orNull(d.nationality),
+        preferences: { notes: orNull(d.notes), tags: labelsFrom(d.tags) },
+        marketingConsent: d.marketingConsent,
+      };
+      return guest
+        ? api.call('updateGuest', {
+            params: { guestId: guest.id },
+            body: validated(GuestPatchBody, body),
+          })
+        : api.call('createGuest', { body: validated(GuestBody, body) });
+    },
+    onSuccess: (kept) => {
+      saved(kept);
+      onDone();
+      if (!guest) void navigate(`/guests/${kept.id}`);
+    },
     onError: (error) => setErrors(fieldErrorsOf(error)),
   });
   const set = (k: keyof typeof d) => (e: { target: { value: string } }) =>
@@ -318,7 +288,7 @@ function GuestForm({ guest }: { guest: Guest }) {
   return (
     <form
       noValidate
-      aria-label={t('guests.details')}
+      aria-label={t(guest ? 'guests.details' : 'guests.add')}
       className="mt-4 rounded-md border border-border bg-surface p-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -326,7 +296,7 @@ function GuestForm({ guest }: { guest: Guest }) {
         save.mutate();
       }}
     >
-      <h2 className="mb-3 font-semibold">{t('guests.details')}</h2>
+      <h2 className="mb-3 font-semibold">{t(guest ? 'guests.details' : 'guests.add')}</h2>
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field
           label={t('guests.firstName')}
@@ -393,11 +363,9 @@ function GuestForm({ guest }: { guest: Guest }) {
         <Button type="submit" disabled={save.isPending}>
           {t('guests.save')}
         </Button>
-        {save.isSuccess && (
-          <span role="status" className="text-sm">
-            {t('guests.saved')}
-          </span>
-        )}
+        <Button variant="secondary" onClick={onDone}>
+          {t('guests.cancel')}
+        </Button>
       </div>
     </form>
   );
@@ -474,6 +442,8 @@ function MergePanel({ guest }: { guest: Guest }) {
     onSuccess: (kept) => {
       saved(kept);
       setChosen(null);
+      setText('');
+      setQ('');
       if (kept.id !== guest.id) void navigate(`/guests/${kept.id}`);
     },
   });

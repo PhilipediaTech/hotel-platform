@@ -202,6 +202,7 @@ function ManageUser({ user, roles }: { user: StaffUser; roles: Role[] }) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: usersKey }),
   });
   const resetLink = useMutation({
+    meta: { notice: false },
     mutationFn: () => api.call('createPasswordResetLink', { params: { userId: user.id } }),
   });
 

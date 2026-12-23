@@ -83,6 +83,7 @@ function Conversation({ id, keyBase }: { id: string; keyBase: unknown[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, unread]);
   const send = useMutation({
+    meta: { notice: 'sent' },
     mutationFn: () =>
       api.call('sendThreadMessage', { params: { threadId: id }, body: { body: text } }),
     onSuccess: () => {
@@ -93,6 +94,7 @@ function Conversation({ id, keyBase }: { id: string; keyBase: unknown[] }) {
   });
   // T-177: an AI draft only fills the box; staff read it and press Send themselves.
   const draft = useMutation({
+    meta: { notice: false },
     mutationFn: () => api.call('draftThreadReply', { params: { threadId: id }, body: {} }),
     onSuccess: (r) => {
       setText(r.draft);
@@ -100,6 +102,7 @@ function Conversation({ id, keyBase }: { id: string; keyBase: unknown[] }) {
     },
   });
   const followUp = useMutation({
+    meta: { notice: 'sent' },
     mutationFn: () => api.call('sendThreadFollowUp', { params: { threadId: id }, body: {} }),
     onSuccess: refresh,
   });

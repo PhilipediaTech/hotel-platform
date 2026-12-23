@@ -163,6 +163,7 @@ export function CalendarPage() {
   const [override, setOverride] = useState<{ stay: Stay; room: Room; reason: string } | null>(null);
 
   const assign = useMutation({
+    meta: { notice: false },
     mutationFn: (v: { stay: Stay; room: Room | null; overrideReason?: string }) =>
       api.call('assignRoom', {
         params: { stayId: v.stay.id },

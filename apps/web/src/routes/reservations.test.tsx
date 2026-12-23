@@ -236,6 +236,8 @@ describe('Reservation detail', () => {
     await user.type(within(panel).getByLabelText('Note (optional)'), 'Trip moved');
     await user.click(within(panel).getByRole('button', { name: 'Cancel reservation' }));
     expect(sent(`POST /reservations/${RES}/cancel`)).toHaveLength(0);
+    handlers[`GET /reservations/${RES}`] = () =>
+      json(200, reservation({ status: 'CANCELLED', cancelReason: 'CHANGE_OF_PLANS' }));
     await user.click(within(panel).getByRole('button', { name: 'Yes, cancel it' }));
     await waitFor(() =>
       expect(sent(`POST /reservations/${RES}/cancel`)[0]?.body).toEqual({
@@ -246,6 +248,11 @@ describe('Reservation detail', () => {
     expect(
       sent(`POST /reservations/${RES}/cancel`)[0]?.headers.get('Idempotency-Key'),
     ).toBeTruthy();
+    // The panel closes with the booking; what it cost stays on the page (T-205).
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Cancel reservation' })).toBeNull(),
+    );
+    expect(screen.getByText(/^Cancelled\. /)).toBeInTheDocument();
   });
 
   it('reinstates a cancelled reservation', async () => {

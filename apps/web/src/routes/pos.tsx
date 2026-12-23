@@ -234,6 +234,7 @@ function Register({ shift, methods }: { shift: Shift; methods: Method[] }) {
   const send = useRegisterSend();
   // The order's ID is chosen here, so items added offline can name it (T-158).
   const start = useMutation({
+    meta: { notice: false },
     mutationFn: async () => {
       const id = crypto.randomUUID();
       await send(
@@ -366,6 +367,7 @@ function OrderPanel({
   const send = useRegisterSend();
   const drop = useChange(() => api.call('cancelPosOrder', { params: { orderId } }), onClosed);
   const toKitchen = useMutation({
+    meta: { notice: 'sent' },
     mutationFn: (label: string) =>
       send(
         'sendPosOrderToKitchen',
@@ -642,6 +644,7 @@ function Menu({ outletId, orderId }: { outletId: string; orderId: string }) {
   const nameOf = (id: string) =>
     menu.data?.categories.flatMap((c) => c.items).find((i) => i.id === id)?.name ?? '';
   const add = useMutation({
+    meta: { notice: false },
     mutationFn: (v: { menuItemId: string; modifierIds: string[] }) =>
       send(
         'addPosOrderLine',

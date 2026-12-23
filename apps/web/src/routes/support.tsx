@@ -61,6 +61,7 @@ function NewRequest({ page, onSent }: { page: string | null; onSent: (id: string
   const [message, setMessage] = useState('');
   const [urgency, setUrgency] = useState<(typeof SUPPORT_URGENCIES)[number]>('NORMAL');
   const send = useMutation({
+    meta: { notice: 'sent' },
     mutationFn: () =>
       api.call('createSupportTicket', { body: { subject, message, urgency, page } }),
     onSuccess: (ticket) => {
@@ -171,6 +172,7 @@ function Conversation({ id, onBack }: { id: string; onBack: () => void }) {
     void queryClient.invalidateQueries({ queryKey: [...SUPPORT_KEY, 'list'] });
   };
   const send = useMutation({
+    meta: { notice: 'sent' },
     mutationFn: () =>
       api.call('replySupportTicket', { params: { ticketId: id }, body: { message: reply } }),
     onSuccess: (ticket) => {

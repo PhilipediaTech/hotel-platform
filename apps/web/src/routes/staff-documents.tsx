@@ -42,6 +42,7 @@ export function StaffDocuments({ staffId }: { staffId: string }) {
     queryFn: () => api.call('listStaffDocuments', { params: { staffId } }),
   });
   const open = useMutation({
+    meta: { notice: false },
     mutationFn: (documentId: string) =>
       api.call('getStaffDocumentLink', { params: { staffId, documentId } }),
     onSuccess: (link) => window.open(link.url, '_blank', 'noopener'),

@@ -187,7 +187,7 @@ const instant = (date: string, time: string, timeZone: string) =>
     .toISOString()
     .replace(/\.\d{3}Z$/, 'Z');
 
-function HoldForm({ enquiry }: { enquiry: Enquiry }) {
+function HoldForm({ enquiry, onDone }: { enquiry: Enquiry; onDone: () => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { permissions } = useSession();
@@ -205,6 +205,7 @@ function HoldForm({ enquiry }: { enquiry: Enquiry }) {
   const startsAt = instant(date, startTime, timeZone);
   const endsAt = instant(endDate, endTime, timeZone);
   const check = useMutation({
+    meta: { notice: false },
     mutationFn: () =>
       api.call('getSpaceAvailability', {
         query: { startsAt, endsAt, ...(guests ? { guests: Number(guests) } : {}) },
@@ -225,7 +226,7 @@ function HoldForm({ enquiry }: { enquiry: Enquiry }) {
         },
       }),
     onSuccess: () => {
-      check.reset();
+      onDone();
       void queryClient.invalidateQueries({ queryKey: KEY });
     },
   });
@@ -458,7 +459,7 @@ function EnquiryCard({ enquiry }: { enquiry: Enquiry }) {
           {b.holdExpiresAt ? ` (${t('events.holdEnds', { when: when(b.holdExpiresAt) })})` : ''}
         </p>
       ))}
-      {open === 'hold' && <HoldForm enquiry={enquiry} />}
+      {open === 'hold' && <HoldForm enquiry={enquiry} onDone={() => setOpen(null)} />}
       {open === 'lost' && <LoseForm enquiry={enquiry} onDone={() => setOpen(null)} />}
     </li>
   );

@@ -294,6 +294,7 @@ function Photos({
   const { t } = useTranslation();
   const [uploadError, setUploadError] = useState<string | null>(null);
   const upload = useMutation({
+    meta: { notice: false },
     mutationFn: (file: File) => uploadFile('RoomType', file),
     onSuccess: (id) => onChange([...ids, id]),
     onError: (err) =>

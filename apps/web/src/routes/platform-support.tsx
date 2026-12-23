@@ -66,6 +66,7 @@ function QueueTicket({ id, onBack }: { id: string; onBack: () => void }) {
   });
   const done = () => void queryClient.invalidateQueries({ queryKey: KEY });
   const send = useMutation({
+    meta: { notice: 'sent' },
     mutationFn: () =>
       api.call('replyPlatformSupportTicket', {
         params: { ticketId: id },

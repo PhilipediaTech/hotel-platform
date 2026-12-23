@@ -74,6 +74,7 @@ export function ImportsPage({ wait = sleep }: { wait?: (ms: number) => Promise<u
   });
   const [stage, setStage] = useState<'idle' | 'uploading' | 'checking'>('idle');
   const check = useMutation({
+    meta: { notice: false },
     mutationFn: async (file: File) => {
       setStage('uploading');
       const fileId = await uploadFile('ImportJob', file);

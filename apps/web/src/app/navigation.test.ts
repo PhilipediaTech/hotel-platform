@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import en from '../i18n/en.json';
 import {
   HOMES,
+  NAV_GROUPS,
   NAV_ITEMS,
   bottomBarItems,
+  groupOf,
   homeFor,
   landingPath,
   startPath,
@@ -94,13 +96,13 @@ describe('railItems', () => {
   it('shows only permitted items, in groups', () => {
     // An attendant sees only their own rooms.
     expect(railItems(['hk.work', 'task.report']).map((g) => [g.group, ids(g.items)])).toEqual([
-      ['operations', ['my-rooms']],
+      ['rooms', ['my-rooms']],
     ]);
     const groups = railItems(['frontdesk.read', 'rate.manage', 'audit.read']);
     expect(groups.map((g) => [g.group, ids(g.items)])).toEqual([
-      ['operations', ['front-desk', 'calendar', 'reservations']],
-      ['revenue', ['rates', 'price-suggestions']],
-      ['admin', ['audit-log']],
+      ['frontDesk', ['front-desk', 'calendar', 'reservations']],
+      ['rates', ['rates', 'price-suggestions']],
+      ['settings', ['audit-log']],
     ]);
   });
 
@@ -109,6 +111,20 @@ describe('railItems', () => {
     const railIds = railItems(everything).flatMap((g) => ids(g.items));
     expect(railIds).not.toContain('arrivals');
     expect(railIds).not.toContain('audit-exceptions');
+  });
+});
+
+describe('groupOf (T-205)', () => {
+  it('finds the heading of a page, its detail pages, and the longest match', () => {
+    expect(groupOf('/guests/123')).toBe('frontDesk');
+    expect(groupOf('/pos/setup')).toBe('services');
+    expect(groupOf('/settings/finance')).toBe('settings');
+    expect(groupOf('/account/pin')).toBeNull();
+  });
+
+  it('keeps every menu list short', () => {
+    for (const { items } of railItems(NAV_ITEMS.flatMap((i) => i.anyOf)))
+      expect(items.length).toBeLessThanOrEqual(10);
   });
 });
 
@@ -127,8 +143,7 @@ describe('navigation data', () => {
 
   it('has an English label for every item and group', () => {
     for (const item of NAV_ITEMS) expect(en.nav).toHaveProperty(item.id);
-    for (const group of ['operations', 'revenue', 'admin'])
-      expect(en.navGroup).toHaveProperty(group);
+    for (const group of NAV_GROUPS) expect(en.navGroup).toHaveProperty(group);
   });
 
   it('cites a tab 5 screen and a backlog ticket for every item', () => {

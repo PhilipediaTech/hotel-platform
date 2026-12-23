@@ -136,6 +136,10 @@ describe('Guests', () => {
     await user.type(within(form).getByLabelText('Phone'), '+2348012345678');
     await user.click(within(form).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(router.state.location.pathname).toBe(`/guests/${NEW}`));
+    // The form is gone and a message says it was saved (T-205).
+    expect(await screen.findByText('Done. Your change is saved.')).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Details' })).toHaveTextContent('High floor');
+    expect(screen.queryByRole('form', { name: 'Details' })).toBeNull();
     expect(sent('POST /guests')[0]?.body).toEqual({
       firstName: 'Bola',
       lastName: 'Ade',
@@ -150,7 +154,8 @@ describe('Guests', () => {
   it('edits the profile and sets flags with a reason', async () => {
     const user = userEvent.setup();
     renderAt(`/guests/${ADA}`);
-    const details = await screen.findByRole('form', { name: 'Details' });
+    await user.click(await screen.findByRole('button', { name: 'Edit details' }));
+    const details = screen.getByRole('form', { name: 'Details' });
     await user.clear(within(details).getByLabelText('Last name'));
     await user.type(within(details).getByLabelText('Last name'), 'Obi-Eze');
     await user.click(within(details).getByRole('checkbox', { name: /marketing/ }));
@@ -162,6 +167,9 @@ describe('Guests', () => {
         preferences: { notes: 'High floor', tags: ['quiet'] },
       }),
     );
+    // Saving closes the form and says so (T-205).
+    await waitFor(() => expect(screen.queryByRole('form', { name: 'Details' })).toBeNull());
+    expect(screen.getByText('Done. Your change is saved.')).toBeInTheDocument();
     const flags = await screen.findByRole('form', { name: 'Flags' });
     await user.click(within(flags).getByRole('checkbox', { name: 'Do not rent' }));
     await user.click(within(flags).getByRole('button', { name: 'Save flags' }));
@@ -178,7 +186,7 @@ describe('Guests', () => {
     permissions = ['guest.manage'];
     handlers[`GET /guests/${ADA}`] = () => json(200, guest(ADA, { flags: null }));
     renderAt(`/guests/${ADA}`);
-    await screen.findByRole('form', { name: 'Details' });
+    await screen.findByRole('region', { name: 'Details' });
     expect(screen.queryByRole('form', { name: 'Flags' })).toBeNull();
     expect(screen.queryByText('VIP')).toBeNull();
   });

@@ -212,6 +212,7 @@ function Row({ visitor }: { visitor: Visitor }) {
       void queryClient.invalidateQueries({ queryKey: visitorsKey(currentPropertyId) }),
   });
   const photo = useMutation({
+    meta: { notice: false },
     mutationFn: () =>
       api.call('getFileDownloadUrl', { params: { fileId: visitor.idFileId ?? '' } }),
     onSuccess: (link) => window.open(link.url, '_blank', 'noopener'),

@@ -1,4 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryClient } from '@tanstack/react-query';
+import { noticeFor, showNotice } from './notices.ts';
 
 const MAX_RETRIES = 2;
 
@@ -20,6 +21,12 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({
+    mutationCache: new MutationCache({
+      onSuccess: (data, _variables, _result, mutation) => {
+        const kind = noticeFor(mutation.meta, data);
+        if (kind) showNotice(kind);
+      },
+    }),
     defaultOptions: {
       // offlineFirst (T-093): offline, a query still runs once, so saved lists answer
       // instead of the screen waiting for the network; retries wait for the connection.

@@ -28,12 +28,20 @@
     "helpUnread_other": "Help: {{count}} new replies",
     "gettingStarted": "Getting started: {{done}} of {{total}} first steps done.",
     "gettingStartedOpen": "See them",
-    "gettingStartedHide": "Hide"
+    "gettingStartedHide": "Hide",
+    "findPage": "Find a page",
+    "noPage": "No page called that."
   },
   "navGroup": {
-    "operations": "Operations",
-    "revenue": "Rates and money",
-    "admin": "Settings"
+    "overview": "Overview",
+    "frontDesk": "Front desk and bookings",
+    "money": "Money",
+    "rates": "Rates and channels",
+    "messages": "Guest messages",
+    "rooms": "Housekeeping and repairs",
+    "services": "Food, stock and events",
+    "staff": "Staff",
+    "settings": "Settings"
   },
   "nav": {
     "owner-home": "Home",
@@ -249,7 +257,9 @@
     "tooShort": "Use at least {{min}} characters",
     "tooLong": "Use at most {{max}} characters",
     "email": "Enter an email address like name@example.com",
-    "choose": "Choose one of the options"
+    "choose": "Choose one of the options",
+    "showTyped": "Show what is typed",
+    "hideTyped": "Hide what is typed"
   },
   "errors": {
     "network": "Can’t reach the server. Check the connection and try again.",
@@ -373,7 +383,8 @@
       },
       "room": {
         "comp": "Complimentary room",
-        "move": "Room move after midnight"
+        "move": "Room move after midnight",
+        "not_ready": "Room not ready given to an arriving guest"
       },
       "ar": {
         "over_limit": "City-ledger transfer over the credit limit"
@@ -387,6 +398,12 @@
       },
       "expense": {
         "approve": "Expense above the limit"
+      },
+      "reservation": {
+        "do_not_rent": "Booking a do-not-rent guest"
+      },
+      "event": {
+        "confirm": "Confirming an event without its contract or deposit"
       }
     },
     "policies": {
@@ -401,7 +418,9 @@
       "save": "Save policies",
       "saved": "Saved.",
       "percent": "%"
-    }
+    },
+    "booker": "See the guest who is booking",
+    "percent": "Percent"
   },
   "accept": {
     "title": "Join {{organisation}}",
@@ -689,7 +708,11 @@
     "pick": "Merge with this guest",
     "mergeConfirm": "Merge {{name}} with this guest? This cannot be undone.",
     "mergeNow": "Merge",
-    "staysLater": "Stay history appears here once reservations are in."
+    "staysLater": "Stay history appears here once reservations are in.",
+    "edit": "Edit details",
+    "marketing": "Receives offers and news",
+    "yes": "Yes",
+    "no": "No"
   },
   "companies": {
     "title": "Companies",
@@ -798,7 +821,8 @@
       "HOTEL_REQUEST": "Hotel cancelled",
       "OTHER": "Other",
       "HOLD_EXPIRED": "Hold ran out",
-      "OTA_CANCELLED": "Cancelled on the OTA"
+      "OTA_CANCELLED": "Cancelled on the OTA",
+      "REINSTATED": "Reinstated"
     },
     "room": {
       "is": "Room {{room}}",
@@ -896,7 +920,11 @@
     "placeHold_other": "Hold {{count}} rooms · {{total}}",
     "cancel": "Cancel",
     "sentForApproval": "Sent for approval. {{roles}} can approve it until {{time}}; the booking is made once approved.",
-    "another": "Start a new booking"
+    "another": "Start a new booking",
+    "howTo": "Choose a plan and click Add room. Then enter the guest’s details below the list.",
+    "added_one": "{{count}} room added · {{total}}",
+    "added_other": "{{count}} rooms added · {{total}}",
+    "toDetails": "Continue to guest details"
   },
   "calendar": {
     "title": "Calendar",
@@ -1173,5 +1201,11 @@
     },
     "early_one": "Leaving {{count}} night early (booked until {{booked}}): the stay ends on {{leaves}} and that night is given back.",
     "early_other": "Leaving {{count}} nights early (booked until {{booked}}): the stay ends on {{leaves}} and those nights are given back."
+  },
+  "notices": {
+    "saved": "Done. Your change is saved.",
+    "sent": "Sent.",
+    "approval": "A manager has to approve this first.",
+    "dismiss": "Close this message"
   }
 }

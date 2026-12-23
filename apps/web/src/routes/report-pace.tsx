@@ -36,6 +36,7 @@ export function Pace() {
   });
   const r = q.data;
   const explain = useMutation({
+    meta: { notice: false },
     mutationFn: () =>
       api.call('explainPaceForecast', {
         body: { ...(from ? { from } : {}), days: Number(days) || 30 },

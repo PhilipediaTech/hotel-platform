@@ -64,6 +64,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   const [chosenProperty, setChosenProperty] = useState<string | null>(null);
 
   const signOut = useMutation({
+    meta: { notice: false },
     // "Switch user" (→ /pin) keeps the shared device open for the next person.
     mutationFn: (next: '/sign-in' | '/pin') =>
       api.call('signOut', { body: { keepDevice: next === '/pin' } }),

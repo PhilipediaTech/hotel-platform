@@ -76,6 +76,7 @@ function Results({ q, onSearch }: { q: string; onSearch: (q: string) => void }) 
     enabled: plain && !!currentPropertyId,
   });
   const ask = useMutation({
+    meta: { notice: false },
     mutationFn: (question: string) => api.call('askSearch', { body: { question } }),
   });
 

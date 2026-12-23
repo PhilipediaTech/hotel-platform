@@ -77,6 +77,7 @@ function SettingsForm({ saved }: { saved: Settings }) {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: SETTINGS_KEY }),
   });
   const upload = useMutation({
+    meta: { notice: false },
     mutationFn: (file: File) => uploadFile('BookingEngine', file),
     onSuccess: (id) => setF((x) => ({ ...x, photoFileIds: [...x.photoFileIds, id] })),
   });

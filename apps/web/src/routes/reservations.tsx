@@ -6,7 +6,7 @@ import {
   type ReservationStatus,
 } from '@hotel/shared';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import type { z } from 'zod';
@@ -220,6 +220,8 @@ export function ReservationPage() {
   const key = [...reservationsKey(currentPropertyId), 'one', reservationId];
   const queryClient = useQueryClient();
   const today = usePropertyToday();
+  /** What cancelling or a no-show cost. */
+  const [outcome, setOutcome] = useState<ReactNode>(null);
   const refresh = () =>
     void queryClient.invalidateQueries({ queryKey: reservationsKey(currentPropertyId) });
   const reservation = useQuery({
@@ -358,10 +360,18 @@ export function ReservationPage() {
         <ConfirmHold reservation={r} queryKey={key} />
       )}
       {can('reservation.modify') && <DetailsForm reservation={r} queryKey={key} />}
-      {open && can('reservation.cancel') && <CancelPanel reservation={r} queryKey={key} />}
+      {open && can('reservation.cancel') && (
+        <CancelPanel reservation={r} queryKey={key} onOutcome={setOutcome} />
+      )}
+      {/* Kept here because the panel that caused it closes with the booking (T-205). */}
+      {!open && outcome && (
+        <Alert tone="info" className="mt-6">
+          {outcome}
+        </Alert>
+      )}
       {can('reservation.noshow') &&
         r.stays.some((s) => s.status === 'CONFIRMED' && s.arrival < today) && (
-          <NoShowPanel reservation={r} queryKey={key} />
+          <NoShowPanel reservation={r} queryKey={key} onOutcome={setOutcome} />
         )}
       {(r.status === 'CANCELLED' || r.status === 'NO_SHOW') && can('reservation.modify') && (
         <Reinstate reservation={r} queryKey={key} />
@@ -372,6 +382,7 @@ export function ReservationPage() {
 }
 
 type Props = { reservation: Reservation; queryKey: readonly string[] };
+type Outcome = { onOutcome: (message: ReactNode) => void };
 
 function useSaved(queryKey: readonly string[]) {
   const queryClient = useQueryClient();
@@ -379,6 +390,8 @@ function useSaved(queryKey: readonly string[]) {
   return (saved: Reservation) => {
     queryClient.setQueryData(queryKey, saved);
     void queryClient.invalidateQueries({ queryKey: reservationsKey(currentPropertyId) });
+    // The calendar and its rooms left.
+    void queryClient.invalidateQueries({ queryKey: ['rooms', currentPropertyId ?? ''] });
   };
 }
 
@@ -923,7 +936,7 @@ function DetailsForm({ reservation, queryKey }: Props) {
   );
 }
 
-function CancelPanel({ reservation, queryKey }: Props) {
+function CancelPanel({ reservation, queryKey, onOutcome }: Props & Outcome) {
   const { t } = useTranslation();
   const f = useFormats();
   const saved = useSaved(queryKey);
@@ -936,7 +949,24 @@ function CancelPanel({ reservation, queryKey }: Props) {
         params: { reservationId: reservation.id },
         body: { reason, note: note.trim() === '' ? null : note.trim() },
       }),
-    onSuccess: saved,
+    onSuccess: (result) => {
+      const fee = f.money(result.feeMinor);
+      onOutcome(
+        result.feeFolioId ? (
+          <>
+            {t('reservations.cancelledCharged', { fee })}{' '}
+            <Link to={`/folios/${result.feeFolioId}`} className="text-brand underline">
+              {t('reservations.openFolio')}
+            </Link>
+          </>
+        ) : result.feeMinor !== '0' ? (
+          t('reservations.cancelledNotCharged', { fee })
+        ) : (
+          t('reservations.cancelledNoFee')
+        ),
+      );
+      saved(result);
+    },
   });
   return (
     <section
@@ -987,35 +1017,26 @@ function CancelPanel({ reservation, queryKey }: Props) {
           {errorMessage(cancel.error)}
         </Alert>
       )}
-      {cancel.data && (
-        <p role="status" className="mt-2 text-sm">
-          {cancel.data.feeFolioId ? (
-            <>
-              {t('reservations.cancelledCharged', { fee: f.money(cancel.data.feeMinor) })}{' '}
-              <Link to={`/folios/${cancel.data.feeFolioId}`} className="text-brand underline">
-                {t('reservations.openFolio')}
-              </Link>
-            </>
-          ) : cancel.data.feeMinor !== '0' ? (
-            t('reservations.cancelledNotCharged', { fee: f.money(cancel.data.feeMinor) })
-          ) : (
-            t('reservations.cancelledNoFee')
-          )}
-        </p>
-      )}
     </section>
   );
 }
 
 /** A guest who never came, once night audit has closed the arrival date (T-074). */
-function NoShowPanel({ reservation, queryKey }: Props) {
+function NoShowPanel({ reservation, queryKey, onOutcome }: Props & Outcome) {
   const { t } = useTranslation();
   const f = useFormats();
   const saved = useSaved(queryKey);
   const mark = useMutation({
     mutationFn: () =>
       api.call('markNoShow', { params: { reservationId: reservation.id }, body: { note: null } }),
-    onSuccess: saved,
+    onSuccess: (result) => {
+      onOutcome(
+        result.feeFolioId
+          ? t('reservations.noShowCharged', { fee: f.money(result.feeMinor) })
+          : t('reservations.noShowNoFee'),
+      );
+      saved(result);
+    },
   });
   return (
     <div className="mt-6 rounded-md border border-border bg-surface p-4">
@@ -1028,13 +1049,6 @@ function NoShowPanel({ reservation, queryKey }: Props) {
       >
         {t('reservations.markNoShow')}
       </Button>
-      {mark.data && (
-        <p role="status" className="mt-2 text-sm">
-          {mark.data.feeFolioId
-            ? t('reservations.noShowCharged', { fee: f.money(mark.data.feeMinor) })
-            : t('reservations.noShowNoFee')}
-        </p>
-      )}
       {mark.error && (
         <Alert tone="critical" className="mt-2">
           {errorMessage(mark.error)}
@@ -1073,7 +1087,10 @@ function Reinstate({ reservation, queryKey }: Props) {
 }
 
 function History({ reservationId, version }: { reservationId: string; version: number }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // A code the app knows, or what someone typed.
+  const reasonText = (reason: string) =>
+    i18n.exists(`reservations.reasons.${reason}`) ? t(`reservations.reasons.${reason}`) : reason;
   const f = useFormats();
   const { currentPropertyId } = useSession();
   const history = useQuery({
@@ -1090,7 +1107,7 @@ function History({ reservationId, version }: { reservationId: string; version: n
             <span className="text-text-muted">{f.when(h.at)}</span>{' '}
             {h.fromStatus ? `${t(`reservations.status.${h.fromStatus}`)} → ` : ''}
             {t(`reservations.status.${h.toStatus}`)}
-            {h.reason ? ` · ${h.reason}` : ''}
+            {h.reason ? ` · ${reasonText(h.reason)}` : ''}
             {h.byName ? ` · ${h.byName}` : ''}
           </li>
         ))}
@@ -1103,6 +1120,7 @@ function History({ reservationId, version }: { reservationId: string; version: n
 function SendCheckInLink({ reservationId }: { reservationId: string }) {
   const { t } = useTranslation();
   const send = useMutation({
+    meta: { notice: 'sent' },
     mutationFn: () => api.call('sendGuestLink', { params: { reservationId }, body: {} }),
   });
   return (

@@ -72,6 +72,7 @@ export function PaymentLinks({
     },
   });
   const check = useMutation({
+    meta: { notice: false },
     mutationFn: (id: string) => api.call('checkPaymentIntent', { params: { paymentIntentId: id } }),
     onSuccess: (intent) => {
       refresh();

@@ -324,6 +324,7 @@ export function NewTaskPage() {
   const manager = permissions.includes('task.assign');
   // AI suggestion (T-176): fills the form from the description; staff check it and create.
   const suggest = useMutation({
+    meta: { notice: false },
     mutationFn: () => api.call('suggestTask', { body: { text: description.trim() } }),
     onSuccess: (s) => {
       const byType = active.filter((x) => x.type === s.type);

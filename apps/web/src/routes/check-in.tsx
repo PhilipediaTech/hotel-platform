@@ -567,6 +567,7 @@ function IdRead({
   const { t } = useTranslation();
   const photo = ['image/jpeg', 'image/png', 'image/webp'].includes(scan.type);
   const read = useMutation({
+    meta: { notice: false },
     mutationFn: async () => {
       const id = fileId ?? (await uploadFile('IdDocument', scan));
       onUploaded(id);

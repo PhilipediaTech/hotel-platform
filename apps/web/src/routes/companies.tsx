@@ -137,29 +137,68 @@ export function CompanyProfilePage() {
         </Link>
       </p>
       <h1 className="mt-1 text-xl font-semibold">{company.data.name}</h1>
-      {permissions.includes('company.manage') ? (
-        <CompanyForm
-          key={JSON.stringify(company.data)}
-          company={company.data}
-          onDone={() => undefined}
-        />
-      ) : (
-        <dl className="mt-3 text-sm">
-          <dt className="text-text-muted">{t('companies.kind')}</dt>
-          <dd>{t(`companies.kinds.${company.data.kind}`)}</dd>
-          <dt className="mt-2 text-text-muted">{t('companies.taxId')}</dt>
-          <dd>{company.data.taxId ?? '—'}</dd>
-          <dt className="mt-2 text-text-muted">{t('companies.creditLimit')}</dt>
-          <dd>
-            {company.data.creditLimitMinor
-              ? (Number(company.data.creditLimitMinor) / 100).toLocaleString()
-              : t('companies.noLimit')}
-          </dd>
-          <dt className="mt-2 text-text-muted">{t('companies.billingNotes')}</dt>
-          <dd>{company.data.billingInstructions.notes ?? '—'}</dd>
-        </dl>
-      )}
+      <CompanyDetails company={company.data} canEdit={permissions.includes('company.manage')} />
       <NegotiatedRates companyId={company.data.id} />
+    </section>
+  );
+}
+
+/** The company as text, so a saved form closes; **Edit details** opens it again (T-205). */
+function CompanyDetails({ company, canEdit }: { company: Company; canEdit: boolean }) {
+  const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  if (editing) return <CompanyForm company={company} onDone={() => setEditing(false)} />;
+  const terms = company.paymentTermsDays ?? null;
+  const commission = company.commissionBps ?? null;
+  const rows: [string, string | null][] = [
+    ['kind', t(`companies.kinds.${company.kind}`)],
+    ['taxId', company.taxId],
+    [
+      'creditLimit',
+      company.creditLimitMinor
+        ? (Number(company.creditLimitMinor) / 100).toLocaleString()
+        : t('companies.noLimit'),
+    ],
+    ['paymentTerms', terms === null ? null : String(terms)],
+    ...(company.kind === 'TRAVEL_AGENT'
+      ? ([['commission', commission === null ? null : String(commission / 100)]] as [
+          string,
+          string | null,
+        ][])
+      : []),
+    ['invoiceEmail', company.billingInstructions?.invoiceEmail ?? null],
+    ['billingNotes', company.billingInstructions?.notes ?? null],
+  ];
+  return (
+    <section
+      aria-labelledby="company-details"
+      className="mt-4 rounded-md border border-border bg-surface p-4"
+    >
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 id="company-details" className="font-semibold">
+          {t('companies.details')}
+        </h2>
+        {canEdit && (
+          <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
+            {t('guests.edit')}
+          </Button>
+        )}
+      </div>
+      <dl className="grid gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
+        {rows.map(([name, value]) => (
+          <div key={name}>
+            <dt className="text-text-muted">{t(`companies.${name}`)}</dt>
+            <dd>{value ?? '—'}</dd>
+          </div>
+        ))}
+        <div className="sm:col-span-2">
+          <dt className="text-text-muted">{t('companies.contacts')}</dt>
+          {company.contacts.length === 0 && <dd>—</dd>}
+          {company.contacts.map((c, i) => (
+            <dd key={i}>{[c.name, c.role, c.phone, c.email].filter(Boolean).join(' · ')}</dd>
+          ))}
+        </div>
+      </dl>
     </section>
   );
 }
@@ -251,6 +290,9 @@ function CompanyForm({ company, onDone }: { company: Company | null; onDone: () 
         : api.call('createCompany', { body: validated(CompanyBody, payload) }),
     onSuccess: (saved) => {
       void queryClient.invalidateQueries({ queryKey: companiesKey(currentPropertyId) });
+      if (company) {
+        queryClient.setQueryData([...companiesKey(currentPropertyId), 'one', company.id], saved);
+      }
       if (!company) void navigate(`/companies/${saved.id}`);
       onDone();
     },
@@ -408,16 +450,9 @@ function CompanyForm({ company, onDone }: { company: Company | null; onDone: () 
         <Button type="submit" disabled={save.isPending}>
           {t('guests.save')}
         </Button>
-        {!company && (
-          <Button variant="secondary" onClick={onDone}>
-            {t('guests.cancel')}
-          </Button>
-        )}
-        {company && save.isSuccess && (
-          <span role="status" className="text-sm">
-            {t('guests.saved')}
-          </span>
-        )}
+        <Button variant="secondary" onClick={onDone}>
+          {t('guests.cancel')}
+        </Button>
       </div>
     </form>
   );

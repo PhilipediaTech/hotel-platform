@@ -1,3 +1,4 @@
+import { APPROVAL_ACTIONS } from '@hotel/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -6,6 +7,7 @@ import { RouterProvider } from 'react-router/dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '../app/query-client.ts';
 import { routes } from '../app/routes.tsx';
+import i18n from '../i18n/index.ts';
 import { setApiPropertyId } from '../lib/api.ts';
 import { LAGOS, makeMe, membership } from '../test/me-fixture.ts';
 
@@ -161,7 +163,7 @@ describe('Approvals inbox', () => {
     expect(row).toHaveTextContent('Discount above the limit');
     expect(row).toHaveTextContent('Requested by Chidi Eze');
     expect(row).toHaveTextContent('“Loyal corporate guest”');
-    expect(row).toHaveTextContent(/bps\s*2000/);
+    expect(row).toHaveTextContent(/Percent\s*20%/);
     // 09:30 UTC = 10:30 in Lagos.
     expect(row).toHaveTextContent(/Expires .*10:30/);
     expect(await screen.findByRole('link', { name: 'Approvals, 1 pending' })).toBeInTheDocument();
@@ -235,5 +237,36 @@ describe('Approval policies (S26, M1-12)', () => {
       policy('payment.refund', { expiryMinutes: 2880 }),
       policy('room.comp', { active: true, approverRoleIds: [OWNER_ROLE] }),
     ]);
+  });
+});
+
+describe('approval cards in words (T-205)', () => {
+  it('names every protected action', () => {
+    for (const { code, label } of APPROVAL_ACTIONS)
+      expect(i18n.t(`approvals.actions.${code}`)).toBe(label);
+  });
+
+  it('leaves out IDs, empty fields and nested data, and links to the guest', async () => {
+    handlers['GET /approvals'] = () =>
+      json(200, {
+        data: [
+          request({
+            action: 'reservation.do_not_rent',
+            payload: {
+              booker: { guestId: ID, phone: null },
+              stays: [{ quoteId: ID }],
+              source: 'TRAVEL_AGENT',
+              companyId: ID,
+              holdUntil: null,
+            },
+          }),
+        ],
+        nextCursor: null,
+      });
+    renderAt('/approvals');
+    const row = await screen.findByRole('list', { name: 'Requests' });
+    expect(row).toHaveTextContent('Booking a do-not-rent guest');
+    expect(row).toHaveTextContent('Sourcetravel agent');
+    expect(row).not.toHaveTextContent(/quoteId|null|33333333/);
   });
 });

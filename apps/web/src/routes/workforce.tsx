@@ -277,11 +277,13 @@ export function RotaPage() {
   });
   const refresh = () => void queryClient.invalidateQueries({ queryKey: [...root, 'rota'] });
   const assign = useMutation({
+    meta: { notice: false },
     mutationFn: (body: { shiftId: string; staffId: string; date: string }) =>
       api.call('assignShift', { body }),
     onSuccess: refresh,
   });
   const unassign = useMutation({
+    meta: { notice: false },
     mutationFn: (assignmentId: string) => api.call('unassignShift', { params: { assignmentId } }),
     onSuccess: refresh,
   });

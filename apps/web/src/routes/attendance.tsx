@@ -218,6 +218,7 @@ function Day() {
     queryFn: () => api.call('listAttendance', { query: date ? { date } : {} }),
   });
   const photo = useMutation({
+    meta: { notice: false },
     mutationFn: (fileId: string) => api.call('getFileDownloadUrl', { params: { fileId } }),
     onSuccess: (link) => window.open(link.url, '_blank', 'noopener'),
   });
@@ -472,6 +473,7 @@ function SettingsFields(props: { initial: AttendanceSettings; yourAddress: strin
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: root }),
   });
   const here = useMutation({
+    meta: { notice: false },
     mutationFn: readPosition,
     onSuccess: (p) => {
       if (p) {

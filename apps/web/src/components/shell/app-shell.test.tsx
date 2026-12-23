@@ -122,6 +122,38 @@ describe('navigation by permission', () => {
     ).toEqual(['Room board', 'My rooms']);
   });
 
+  it('groups a long menu under headings, opens the one in use, and finds pages by name (T-205)', async () => {
+    const user = userEvent.setup();
+    renderApp('/front-desk', { permissions: NAV_ITEMS.flatMap((i) => i.anyOf) });
+    const rail = await screen.findByRole('navigation', { name: 'Main navigation' });
+    const labels = () =>
+      within(rail)
+        .queryAllByRole('link')
+        .map((a) => a.textContent);
+    expect(labels()).toContain('Guests');
+    expect(labels()).not.toContain('Folios');
+    const money = within(rail).getByRole('button', { name: 'Money' });
+    expect(money).toHaveAttribute('aria-expanded', 'false');
+    await user.click(money);
+    expect(labels()).toContain('Folios');
+    const find = within(rail).getByRole('searchbox', { name: 'Find a page' });
+    await user.type(find, 'rota');
+    expect(labels()).toEqual(['Rota']);
+    await user.clear(find);
+    await user.type(find, 'zzz');
+    expect(within(rail).getByText('No page called that.')).toBeInTheDocument();
+  });
+
+  it('starts a page opened from the menu at its top (T-205)', async () => {
+    const user = userEvent.setup();
+    const router = renderApp('/front-desk', { permissions: ['frontdesk.read'] });
+    const rail = await screen.findByRole('navigation', { name: 'Main navigation' });
+    document.documentElement.scrollTop = 900;
+    await user.click(within(rail).getByRole('link', { name: 'Reservations' }));
+    expect(router.state.location.pathname).toBe('/reservations');
+    expect(document.documentElement.scrollTop).toBe(0);
+  });
+
   it('shows the role bottom bar on phones', async () => {
     renderApp('/front-desk', { permissions: ['frontdesk.read', 'folio.read'] });
     const bar = await screen.findByRole('navigation', { name: 'Quick navigation' });

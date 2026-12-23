@@ -182,7 +182,10 @@ function SnapshotView({ snapshot }: { snapshot: Snapshot }) {
  */
 function HandoverSummary() {
   const { t } = useTranslation();
-  const summary = useMutation({ mutationFn: () => api.call('summariseHandovers', { body: {} }) });
+  const summary = useMutation({
+    meta: { notice: false },
+    mutationFn: () => api.call('summariseHandovers', { body: {} }),
+  });
   return (
     <section
       aria-label={t('handovers.summary.title')}

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import type { z } from 'zod';
 import { APPROVALS_QUERY_KEY, useSession } from '../app/session.ts';
 import { Alert } from '../components/ui/alert.tsx';
@@ -112,9 +113,33 @@ const STATUS_ICON = {
   FAILED: XCircle,
 } as const;
 
+const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+/** What the request holds, in words: no record IDs, empty fields, nested data or the reason again. */
+function readable(payload: Request['payload'], money: (minor: string) => string, percent: string) {
+  return Object.entries(payload).flatMap(([key, value]) => {
+    if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean')
+      return [];
+    const text = String(value);
+    if (key === 'approvalReason' || text === '' || UUID.test(text)) return [];
+    if (/bps$/i.test(key)) return [{ key, label: percent, shown: `${Number(text) / 100}%` }];
+    const words = key
+      .replace(/Minor$/, '')
+      .replace(/([A-Z])/g, ' $1')
+      .toLowerCase();
+    const shown = key.endsWith('Minor')
+      ? money(text)
+      : /^[A-Z]+(_[A-Z]+)*$/.test(text)
+        ? text.replaceAll('_', ' ').toLowerCase()
+        : text;
+    return [{ key, label: words.charAt(0).toUpperCase() + words.slice(1), shown }];
+  });
+}
+
 function RequestRow({ request }: { request: Request }) {
   const { t } = useTranslation();
   const f = useFormatters();
+  const { permissions } = useSession();
   const queryClient = useQueryClient();
   const [note, setNote] = useState('');
   const [otp, setOtp] = useState('');
@@ -138,7 +163,8 @@ function RequestRow({ request }: { request: Request }) {
   });
   const failed = approve.error ?? reject.error;
   const Icon = STATUS_ICON[request.status];
-  const details = Object.entries(request.payload);
+  const details = readable(request.payload, f.money, t('approvals.percent'));
+  const booker = request.payload['booker'] as { guestId?: string | null } | undefined;
 
   return (
     <li className="p-3">
@@ -157,15 +183,18 @@ function RequestRow({ request }: { request: Request }) {
           <p className="mt-1 text-sm">“{request.reason}”</p>
           {details.length > 0 && (
             <dl className="mt-1 grid grid-cols-[max-content_1fr] gap-x-3 text-xs text-text-muted">
-              {details.map(([key, value]) => (
+              {details.map(({ key, label, shown }) => (
                 <div key={key} className="contents">
-                  <dt className="font-mono">{key}</dt>
-                  <dd className="font-mono break-all">
-                    {typeof value === 'string' ? value : JSON.stringify(value)}
-                  </dd>
+                  <dt>{label}</dt>
+                  <dd className="break-words">{shown}</dd>
                 </div>
               ))}
             </dl>
+          )}
+          {booker?.guestId && permissions.includes('guest.manage') && (
+            <Link to={`/guests/${booker.guestId}`} className="text-sm text-brand underline">
+              {t('approvals.booker')}
+            </Link>
           )}
         </div>
         <p className="flex items-center gap-1 text-sm">

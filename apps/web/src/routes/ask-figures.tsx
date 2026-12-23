@@ -20,6 +20,7 @@ export function AskFigures() {
   const { permissions, currentPropertyId } = useSession();
   const [question, setQuestion] = useState('');
   const ask = useMutation({
+    meta: { notice: false },
     mutationFn: () => api.call('askFigures', { body: { question } }),
   });
   if (!currentPropertyId || !permissions.includes('report.dashboard')) return null;

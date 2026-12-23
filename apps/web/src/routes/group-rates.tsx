@@ -102,6 +102,7 @@ export function GroupRatesPage() {
     };
   };
   const run = useMutation({
+    meta: { notice: false },
     mutationFn: send,
     onSuccess: (out, body) => setResult({ body: JSON.stringify({ ...body, dryRun: false }), out }),
   });

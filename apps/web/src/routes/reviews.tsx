@@ -188,12 +188,14 @@ function ReviewCard({ review: r, onDone }: { review: Review; onDone: () => void 
   const [text, setText] = useState<string | null>(null);
   const reply = text ?? r.draft ?? '';
   const redraft = useMutation({
+    meta: { notice: false },
     mutationFn: () => api.call('draftReviewReply', { params: { reviewId: r.id } }),
     onSuccess: (updated) => {
       setText(updated.draft ?? '');
     },
   });
   const send = useMutation({
+    meta: { notice: 'sent' },
     mutationFn: () =>
       api.call('replyToReview', { params: { reviewId: r.id }, body: { reply: reply.trim() } }),
     onSuccess: onDone,

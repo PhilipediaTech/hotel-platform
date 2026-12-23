@@ -132,7 +132,7 @@ export function TopBar() {
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            className="max-w-56 justify-start"
+            className="min-w-0 max-w-56 shrink justify-start"
             aria-label={t('shell.property')}
           >
             <Building2 aria-hidden className="size-4 shrink-0" />
@@ -185,7 +185,7 @@ export function TopBar() {
         </label>
       </form>
 
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex shrink-0 items-center gap-1">
         {session.permissions.includes('frontdesk.read') && (
           <Link
             to="/front-desk?tab=alerts"

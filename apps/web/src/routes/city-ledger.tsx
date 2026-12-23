@@ -251,6 +251,7 @@ function Statement({ account }: { account: Detail }) {
       api.call('getArStatement', { params: { accountId: account.id }, query: { from, to } }),
   });
   const send = useMutation({
+    meta: { notice: 'sent' },
     mutationFn: () =>
       api.call('sendArStatement', { params: { accountId: account.id }, body: { from, to } }),
   });

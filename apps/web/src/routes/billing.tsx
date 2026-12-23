@@ -34,10 +34,12 @@ function PayButtons({ invoiceId }: { invoiceId: string }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const pay = useMutation({
+    meta: { notice: false },
     mutationFn: () => api.call('payPlatformInvoice', { params: { invoiceId } }),
     onSuccess: (r) => window.location.assign(r.checkoutUrl),
   });
   const check = useMutation({
+    meta: { notice: false },
     mutationFn: () => api.call('checkPlatformInvoice', { params: { invoiceId } }),
     onSuccess: () => void queryClient.invalidateQueries(),
   });

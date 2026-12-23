@@ -165,6 +165,7 @@ function TestSend({ template }: { template: Template }) {
   const [queued, setQueued] = useState(false);
   const isCode = template.category === 'AUTHENTICATION';
   const send = useMutation({
+    meta: { notice: 'sent' },
     mutationFn: () =>
       api.call('sendTestMessage', {
         body: {

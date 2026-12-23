@@ -7,8 +7,8 @@ import {
   type AvailabilityRoomType,
   type BookingSource,
 } from '@hotel/shared';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState, type ComponentProps } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRef, useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import type { z } from 'zod';
@@ -88,6 +88,8 @@ export function NewBookingPage() {
   const today = localDate(new Date(), property?.timeZone ?? 'Africa/Lagos');
   const canFindGuests = session.permissions.includes('guest.manage');
 
+  const queryClient = useQueryClient();
+  const details = useRef<HTMLFormElement>(null);
   const [draft, setDraft] = useState<Search>({
     arrival: today,
     departure: addDays(today, 1),
@@ -115,6 +117,9 @@ export function NewBookingPage() {
     queryKey: ['bookings', session.currentPropertyId ?? '', 'availability', search],
     queryFn: () => api.call('getAvailability', { query: search as Search }),
     enabled: search !== null,
+    // Never a kept answer: the rooms left change with every booking.
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const setMode = (next: boolean) => {
@@ -218,6 +223,9 @@ export function NewBookingPage() {
         setPending({ expiresAt: request.expiresAt, approverRoles: request.approverRoles });
         return;
       }
+      // The booking list and the calendar show it at once.
+      for (const key of ['reservations', 'rooms'])
+        void queryClient.invalidateQueries({ queryKey: [key, session.currentPropertyId ?? ''] });
       const first = result.stays[0];
       void navigate(
         walkIn && first
@@ -284,6 +292,7 @@ export function NewBookingPage() {
         onSubmit={(e) => {
           e.preventDefault();
           setCart([]);
+          setGuarantee(null);
           setSearch({ ...draft, arrival });
         }}
       >
@@ -357,6 +366,9 @@ export function NewBookingPage() {
           {availability.data.roomTypes.length === 0 && (
             <p className="mt-2 text-sm text-text-muted">{t('booking.noTypes')}</p>
           )}
+          {availability.data.roomTypes.length > 0 && (
+            <p className="mt-1 text-sm text-text-muted">{t('booking.howTo')}</p>
+          )}
           <ul className="mt-2 flex flex-col gap-3">
             {availability.data.roomTypes.map((type) => (
               <li
@@ -427,10 +439,23 @@ export function NewBookingPage() {
         </div>
       )}
 
+      {/* In view while the list is scrolled, so the next step is never off the screen. */}
+      {cart.length > 0 && (
+        <div className="sticky bottom-16 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-brand bg-brand-subtle p-3 text-sm md:bottom-2">
+          <span aria-live="polite" className="font-medium">
+            {t('booking.added', { count: cart.length, total: f.money(total.toString()) })}
+          </span>
+          <Button size="sm" onClick={() => details.current?.scrollIntoView({ block: 'start' })}>
+            {t('booking.toDetails')}
+          </Button>
+        </div>
+      )}
+
       {cart.length > 0 && (
         <form
+          ref={details}
           aria-label={t('booking.detailsTitle')}
-          className="mt-6 flex flex-col gap-6"
+          className="mt-6 flex scroll-mt-20 flex-col gap-6"
           onSubmit={(e) => {
             e.preventDefault();
             if (ready) book.mutate();
@@ -523,7 +548,8 @@ export function NewBookingPage() {
               label={t('reservations.guarantee')}
               value={guarantee ?? guaranteeFor(cart)}
               onChange={(v) => setGuarantee(v as Guarantee)}
-              options={GUARANTEES.filter((g) => g !== 'COMPANY').map((g) => ({
+              // The company can only guarantee a booking made for it.
+              options={GUARANTEES.filter((g) => g !== 'COMPANY' || search?.companyId).map((g) => ({
                 value: g,
                 label: t(`reservations.guarantees.${g}`),
               }))}

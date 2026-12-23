@@ -52,10 +52,12 @@ export function KitchenPage() {
   const queryClient = useQueryClient();
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ['kitchen'] });
   const bump = useMutation({
+    meta: { notice: false },
     mutationFn: (ticketId: string) => api.call('bumpKitchenTicket', { params: { ticketId } }),
     onSuccess: refresh,
   });
   const recall = useMutation({
+    meta: { notice: false },
     mutationFn: (ticketId: string) => api.call('recallKitchenTicket', { params: { ticketId } }),
     onSuccess: refresh,
   });

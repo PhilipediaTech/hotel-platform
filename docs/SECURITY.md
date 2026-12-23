@@ -53,9 +53,11 @@ f1b8606 plus this branch). ✔ met, ◐ partly (gap named), ✖ open, — not ap
 (`scripts/audit.mjs`), which fails on any high or critical advisory not listed there, and on a
 listed one once its `until` date has passed. The runtime audit takes no waivers.
 
-| Advisory            | Package (via)                                            | Severity | Fix                                        | Waiver                                                                                                                            | Until      |
-| ------------------- | -------------------------------------------------------- | -------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| GHSA-fc5q-39xc-vjpf | picomatch ≤4.0.7 (vite, vitest, tinyglobby, lint-staged) | high     | none yet: every published version affected | ReDoS on extglob patterns. Dev and build tooling only, on globs we write ourselves. Approved 2026-11-17. Upgrade when 4.0.8 ships | 2027-01-31 |
+| Advisory            | Package (via)                                            | Severity | Fix                                              | Waiver                                                                                                                                                                 | Until      |
+| ------------------- | -------------------------------------------------------- | -------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| GHSA-fc5q-39xc-vjpf | picomatch ≤4.0.7 (vite, vitest, tinyglobby, lint-staged) | high     | none yet: every published version affected       | ReDoS on extglob patterns. Dev and build tooling only, on globs we write ourselves. Approved 2026-11-17. Upgrade when 4.0.8 ships                                      | 2027-01-31 |
+| GHSA-42h4-gpjh-8xhf | domutils ≤4.0.2 (css-select, site build tooling)         | high     | 4.1.0, a major that css-select 6 does not accept | Denial of service: CPU use in `removeSubsets()`. Development and build tooling only, on our own pages. Approved 2026-12-23. Upgrade when css-select accepts domutils 4 | 2027-01-31 |
+| GHSA-67qx-9g9r-35qr | domutils ≤4.0.2 (css-select, site build tooling)         | high     | 4.1.0, a major that css-select 6 does not accept | Denial of service: feed parsing in `getFeed()`. Development and build tooling only, on our own pages. Approved 2026-12-23. Upgrade when css-select accepts domutils 4  | 2027-01-31 |
 
 Waivers for the moderate and low findings, all in tooling that never ships:
 

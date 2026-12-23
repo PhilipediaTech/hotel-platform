@@ -61,7 +61,7 @@ Pinned on 2026-10-22 from the npm registry and nodejs.org. Exact versions only (
 | ---------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------- |
 | react / react-dom                                    | 19.3.1                                     |                                                                                   |
 | react-router                                         | 8.5.0                                      | v8: `RouterProvider` from `react-router/dom`, everything else from `react-router` |
-| vite                                                 | 8.3.5                                      | dev; Rolldown bundler (native binding per platform)                               |
+| vite                                                 | 8.3.7                                      | dev; Rolldown bundler (native binding per platform)                               |
 | @vitejs/plugin-react                                 | 6.1.2                                      | dev                                                                               |
 | tailwindcss / @tailwindcss/vite                      | 4.3.3                                      | dev; CSS-first config (`@theme` in `src/index.css`)                               |
 | shadcn/ui                                            | CLI-copied components (no package version) | `components.json`; Button and DropdownMenu so far                                 |

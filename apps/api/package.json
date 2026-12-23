@@ -5,12 +5,12 @@
   "type": "module",
   "description": "Express 5 modular-monolith API (HTTP + pg-boss worker)",
   "scripts": {
-    "dev": "node --watch --env-file-if-exists=../../.env src/server.ts",
+    "dev": "node ../../scripts/watch.mjs --watch-dir=src --watch-dir=../../packages/shared/src --env-file-if-exists=../../.env src/server.ts",
     "prebuild": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "worker": "node --watch --env-file-if-exists=../../.env src/worker.ts",
+    "worker": "node ../../scripts/watch.mjs --watch-dir=src --watch-dir=../../packages/shared/src --env-file-if-exists=../../.env src/worker.ts",
     "start:worker": "node dist/worker.js"
   },
   "dependencies": {

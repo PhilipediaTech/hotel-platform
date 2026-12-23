@@ -4,5 +4,17 @@
     "package": "picomatch <=4.0.7 (vite, vitest, tinyglobby, lint-staged, anymatch)",
     "reason": "Every published version is affected and no fix exists yet. Dev and build tooling only, matching globs we write ourselves; the runtime audit stays at zero. Upgrade when picomatch 4.0.8 or later ships.",
     "until": "2027-01-31"
+  },
+  {
+    "id": "GHSA-42h4-gpjh-8xhf",
+    "package": "domutils <=4.0.2 (css-select)",
+    "reason": "Fixed only in domutils 4.1.0, a major version css-select 6 does not accept. Development and build tooling only, on our own pages; the runtime audit stays at zero. Upgrade when css-select accepts domutils 4.",
+    "until": "2027-01-31"
+  },
+  {
+    "id": "GHSA-67qx-9g9r-35qr",
+    "package": "domutils <=4.0.2 (css-select)",
+    "reason": "Fixed only in domutils 4.1.0, a major version css-select 6 does not accept. Development and build tooling only, on our own pages; the runtime audit stays at zero. Upgrade when css-select accepts domutils 4.",
+    "until": "2027-01-31"
   }
 ]
